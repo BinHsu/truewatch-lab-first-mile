@@ -1,7 +1,8 @@
-# Open design notes
+# Design notes
 
-Proposals and undecided questions live here, **not** in `docs/ADR/`. A record only graduates to an
-ADR once the owner has decided and there is evidence behind it (`AGENTS.md` §6).
+Proposals and retained design contracts live here, **not** in `docs/ADR/`. A record graduates
+to an ADR once the owner has decided and there is evidence behind it (`AGENTS.md` §6).
 
-Mark anything open with `AWAITING DECISION` so it is greppable, and mirror it in
-`../handoff/CURRENT.md` §8 so the next worker sees it without having to browse.
+Mark anything still open with `AWAITING DECISION` and mirror it in `../handoff/CURRENT.md` §8.
+Accepted notes must **not** carry live project status — that stays in the handoff only
+(`AGENTS.md` §3).

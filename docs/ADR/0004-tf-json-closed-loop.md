@@ -25,7 +25,9 @@ cover notify object + alert policy cleanly; the owner wants Terraform + JSON con
 ### Content (v0.2.0)
 
 - **Dashboard B:** one multi-series metrics chart (all four emit paths) + one APM chart
-- **Notify N3:** `mailGroup` to `LAB_ALERT_EMAIL` / `TF_VAR_lab_alert_email` (gitignored `.env` only)
+- **Notify N3:** `mailGroup` `to` = workspace **member UUID** (`acnt_…`), set via
+  `LAB_ALERT_MEMBER_UUID` (preferred) or `LAB_ALERT_EMAIL` only if that address is already a
+  member. Scripts map either into `TF_VAR_lab_alert_email`. See `docs/truewatch-tips.md`.
 - Chain: `truewatch_notify_object` → `truewatch_alert_policy` → monitor (+ dashboard)
 
 ### Delivery

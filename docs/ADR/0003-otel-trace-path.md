@@ -38,7 +38,8 @@ that path is already proven by v0.0.1/v0.0.2.
 - Compose: enable the needed inputs; document ports (`9529` DDTrace/OTLP HTTP,
   `8125` StatsD, `4317` OTLP gRPC as applicable).
 - Runbooks + [`observability-glossary.md`](../observability-glossary.md) updated.
-- Until implemented, stubs print `NOT-IMPLEMENTED` and exit **non-zero**.
+- Unfinished mode scripts (before cut) had to print `NOT-IMPLEMENTED` and exit **non-zero**
+  (same rule as `AGENTS.md` §12) — both modes are implemented as of their tags.
 
 ### Non-goals
 

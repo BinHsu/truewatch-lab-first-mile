@@ -13,19 +13,21 @@ This note also records the CLI apply identity contract (path 1) and the release 
 
 Release split **v0.2.0 / v0.3.0** and delivery **TF + JSON + local state**: **accepted**
 ([ADR-0004](../ADR/0004-tf-json-closed-loop.md)). Scaffold: `terraform/`. Both tags are cut
-(see `CHANGELOG.md`). Remaining optional polish: APM chart detail on the dashboard template.
+(see `CHANGELOG.md`). APM chart on the dashboard template is present; further chart polish is optional
+and is **not** an open product gate (not listed in handoff §8).
+
 ---
 
-## Proposed releases
+## Accepted release split
+
+Same tag scopes as [ADR-0004](../ADR/0004-tf-json-closed-loop.md). Details:
 
 | Tag | Scope | Notes |
 |---|---|---|
 | **v0.2.0** | Monitor + Dashboard (+ notify/policy for N3) via **TF + JSON**, **local** tfstate | Forkers may use another backend. CLI path 1 remains documented. No MCP required. |
-| **v0.3.0** | **MCP: OWL + Tobylike (legacy)** | Document and exercise **both** clients. Day-to-day prefer OWL (`docs/truewatch-owl.md`); Tobylike is the legacy URL/auth compatibility track (composite `DF-API-KEY;Endpoint=…`). Dashboard create still CLI-only on both. |
+| **v0.3.0** | **MCP: OWL + Tobylike (legacy)** | Both clients exercised; prefer OWL day-to-day. Dashboard create still CLI/TF only. |
 
 v0.2.0 does **not** require MCP. v0.3.0 does **not** re-litigate Dashboard create via MCP (still unsupported).
-
-Tags live in [ADR-0002](../ADR/0002-release-tags-and-emit-mode.md) addenda and [ADR-0004](../ADR/0004-tf-json-closed-loop.md).
 
 ---
 
@@ -34,7 +36,7 @@ Tags live in [ADR-0002](../ADR/0002-release-tags-and-emit-mode.md) addenda and [
 ### Dashboard — **B** (owner)
 
 - **Metrics:** emit **all four** paths so each lands on its own metric series; show them on **one** time-series chart (multi-query / multi-series), not four disconnected boards as the primary view.
-- **APM:** one additional Trace/APM chart (pick ddtrace and/or otel resource when authoring — still open detail).
+- **APM:** one additional Trace/APM chart (ddtrace and/or otel resource — template ships one; polish optional).
 - Title / name: `lab-first-mile` (or equivalent).
 
 | Path | Typical Metrics signal |
@@ -47,7 +49,8 @@ Verify recipe for the board: run each `EMIT_MODE` at least once (spaced emits OK
 
 ### Monitor + notify — **N3** (owner) + checker design (2026-08-05)
 
-- Notify: `LAB_ALERT_EMAIL` → mailGroup; policy emails **`critical` only** (not `nodata`).
+- Notify: mailGroup `to` = **`LAB_ALERT_MEMBER_UUID`** (`acnt_…`); policy emails **`critical` only** (not `nodata`).
+  Bare external email is not enough — see [`truewatch-tips.md`](../truewatch-tips.md).
 - Checker SSOT: `terraform/json/monitor.checker.json` (default enabled).
 - **Multi-path:** four targets — dataway / datakit / ddtrace / otel (same series as the dashboard metrics chart).
 - **Trigger:** any path `last(ping|value) >= 900` (`conditionLogic: or`). Lab default

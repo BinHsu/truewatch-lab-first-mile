@@ -34,7 +34,8 @@ or manually:
 
 ```bash
 set -a && source .env && set +a
-export TF_VAR_lab_alert_email="$LAB_ALERT_EMAIL"
+# Prefer member UUID (acnt_…); TF_VAR name is still lab_alert_email
+export TF_VAR_lab_alert_email="${LAB_ALERT_MEMBER_UUID:-$LAB_ALERT_EMAIL}"
 export TRUEWATCH_ACCESS_TOKEN="${TRUEWATCH_ACCESS_TOKEN:-${OWL_TOKEN:-$OWL_API_KEY}}"
 cd terraform && terraform plan
 ```
@@ -45,7 +46,8 @@ If you skip this, plan fails on missing `lab_alert_email` / access token.
 
 1. Terraform installed (see above)
 2. Copy `.env.example` → `.env` and set at least:
-   - `LAB_ALERT_EMAIL`
+   - **`LAB_ALERT_MEMBER_UUID`** (preferred — `acnt_…` from Members / `owl.member.list`)
+   - or `LAB_ALERT_EMAIL` only if that mailbox is already a workspace member
    - `OWL_TOKEN` or `TRUEWATCH_ACCESS_TOKEN` (API Key **Secret**, write-capable for notify/monitor/dashboard)
 3. Open API endpoint for the site (default id1 in `variables.tf`; override with `TRUEWATCH_END_POINT` / `TF_VAR_truewatch_end_point`)
 4. Optional: understand local state will appear under `terraform/` and must not be committed

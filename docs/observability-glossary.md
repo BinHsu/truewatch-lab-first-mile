@@ -22,22 +22,16 @@ Trial UI language may be EN/ZH mixed.
 | Real browser/app UX | **RUM** / **Real User Monitoring** → Session / View / … | Needs RUM SDK + **Client Token** (≠ OWL API Key, ≠ Workspace Token) |
 | Synthetic probes | **Synthetic Tests** (or similar) | Not in current emit modes |
 | Hosts / containers / K8s objects | **Infrastructure** | Often from DataKit collectors; OWL `owl.infrastructure.*` |
-| Alerts | **Monitoring** / Monitors | Lab: four path fault monitors + N3 mail (v0.2.0 TF); see [`runbooks/monitor-dashboard-tf.md`](runbooks/monitor-dashboard-tf.md) |
-| Charts | **Scenarios** / Dashboards | Lab dashboard `lab-first-mile` (v0.2.0); writes via TF/CLI/console, **not** MCP |
+| Alerts | **Monitoring** / Monitors | Lab TF monitors + N3 mail — [`runbooks/monitor-dashboard-tf.md`](runbooks/monitor-dashboard-tf.md) |
+| Charts | **Scenarios** / Dashboards | Lab board via TF/CLI/console; **not** MCP — same runbook |
 | Custom saved queries | **Scenarios** → **Explorer** list (can pin into Metrics/Logs/APM menus) | — |
 
 **Explorer** is the shared “query + filter + table/chart” UI pattern reused under Metrics, Logs, APM, RUM, etc.
 
-### What this lab has proven so far
-
-| Path | Console place | Evidence |
-|---|---|---|
-| DataWay / DataKit **metric** `ping` | **Metrics** | Same measurement `truewatch_lab_first_mile`; distinguish with **`path=`** / Metric Analysis **`by path`** (empty `by` + Avg merges both). Map: [`README.md`](../README.md#compare-all-four-in-the-web-console) |
-| DataKit self-metrics | **Metrics** measurement **`dk`** | Side effect of `ENV_DEFAULT_ENABLED_INPUTS=dk` — see [`runbooks/datakit-emit.md`](runbooks/datakit-emit.md) |
-| Traces | **APM** | Proven: ddtrace + otel spans — [`runbooks/ddtrace-emit.md`](runbooks/ddtrace-emit.md), [`runbooks/otel-emit.md`](runbooks/otel-emit.md) |
-| RUM | **RUM** | Out of ADR ingest set; Client Token gotcha only |
-| Monitors / notify | **Monitoring** | Proven: v0.2.0 TF closed loop + N3 email |
-| MCP dual clients | IDE / agent | Proven: v0.3.0 OWL + Tobylike — [`runbooks/owl-mcp-cursor.md`](runbooks/owl-mcp-cursor.md) |
+Runbook map for console compare (`by path`): [`README.md`](../README.md#compare-all-four-in-the-web-console).
+DataKit self-metrics (`dk`): [`runbooks/datakit-emit.md`](runbooks/datakit-emit.md).
+Traces: [`runbooks/ddtrace-emit.md`](runbooks/ddtrace-emit.md), [`runbooks/otel-emit.md`](runbooks/otel-emit.md).
+MCP: [`runbooks/owl-mcp-cursor.md`](runbooks/owl-mcp-cursor.md).
 
 ---
 
@@ -142,6 +136,5 @@ If someone says **spam** in this context, ask whether they mean **span**. Alert/
 | v0.0.3 | `ddtrace` | **StatsD metric + DDTrace span** (DataKit translates) — see [`runbooks/ddtrace-emit.md`](runbooks/ddtrace-emit.md) |
 | v0.0.4 | `otel` | **OTLP metric + OTLP span** (DataKit translates) |
 
-Closed-loop / MCP tags (not emit modes): **v0.2.0** TF monitors+dashboard+N3; **v0.3.0** OWL+Tobylike MCP.
-See [ADR-0002](ADR/0002-release-tags-and-emit-mode.md), [ADR-0003](ADR/0003-otel-trace-path.md),
-[ADR-0004](ADR/0004-tf-json-closed-loop.md).
+Closed-loop / MCP tags are decisions in [ADR-0004](ADR/0004-tf-json-closed-loop.md), not emit modes.
+See [ADR-0002](ADR/0002-release-tags-and-emit-mode.md), [ADR-0003](ADR/0003-otel-trace-path.md).

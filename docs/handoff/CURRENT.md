@@ -8,9 +8,10 @@
 > do the thing. Then update with the result. A post-hoc-only handoff is worthless precisely when it
 > is needed. See `AGENTS.md` §4.
 
-**Last updated:** 2026-08-06 — **v0.3.0** released:
+**Last updated:** 2026-08-07 — **v0.3.0** released:
 https://github.com/BinHsu/truewatch-lab-first-mile/releases/tag/v0.3.0
-(tag commit `3d6c4d0`). Post-cut markdown drift aligned to current state.
+(tag commit `3d6c4d0`). Docs second-pass committed locally; forker third-pass pending owner
+approval before push.
 
 ---
 
@@ -73,15 +74,13 @@ None required for this cut. Next product tag TBD by owner.
 
 ## 9. Exact next safe action
 
-Optional confirm:
+Local commit **ahead of origin** (not pushed): docs second-pass `3625d6a`.
+Forker third-pass findings reported to owner — **await approval** before implement/push.
 
 ```bash
-git fetch --tags && git show v0.3.0 --stat
-bash scripts/owl-readonly-smoke.sh
-python3 scripts/mcp-dual-smoke.py
+git status -sb
+git log origin/main..HEAD --oneline
 ```
-
-Next product tag TBD by owner.
 
 ## 10. Things that will bite you
 

@@ -73,7 +73,7 @@ The rows below describe the scaffold as shipped. **Replace them as you replace t
 |---|---|---|
 | `docs/SECURITY_PRACTICES.md` | Why the harness exists: the three-layer model (rule / execution / verification) and the mapping from each practice to the file implementing it. Credits the external framework it adapts. | Anyone asking why a control is here rather than what it does |
 | `docs/THREAT_MODEL.md` | STRIDE-lite entry template, one per security-sensitive surface, plus the agent-era additions. **Template only until a surface exists.** | Anyone changing auth, crypto, payments or PII handling |
-| `docs/design/README.md` | Rule that open proposals live in `docs/design/`, not in decision records, and must be marked `AWAITING DECISION`. | Anyone writing up an undecided question |
+| `docs/design/README.md` | Rule for design notes vs ADRs: open items use `AWAITING DECISION`; accepted notes must not hold live status. | Anyone writing or revising design notes |
 | `docs/design/acceptance-criteria.md` | How to write acceptance criteria an agent can actually run: the Group A / Group B split, and how a Group B step is made auditable by a Group A command. | Anyone defining a milestone, phase or exit gate |
 | `docs/design/monitor-dashboard-as-code.md` | Accepted design retained for CLI apply contract + v0.2/v0.3 split (ADR-0004). | Understanding TF vs CLI closed-loop history |
 | `docs/design/mcp-dual-verify.md` | Accepted N4 / v0.3.0 design: CLI + OWL + Tobylike MCP dual verify; non-goals. | Replay MCP showcase intent; not live status |

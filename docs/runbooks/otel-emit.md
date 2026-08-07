@@ -141,12 +141,9 @@ Not line-protocol `/v1/write/metric` and not DDTrace `/v0.4/traces`.
 
 ---
 
-## Next
+## Related
 
-Four-path ingest through v0.0.4 is shipped. Continue with:
-
-- Closed loop: [`monitor-dashboard-tf.md`](monitor-dashboard-tf.md) (v0.2.0)
-- MCP dual clients: [`owl-mcp-cursor.md`](owl-mcp-cursor.md) (v0.3.0)
-- Payload tests (already in CI): `bash scripts/run-emit-payload-tests.sh`
-
-Status: `docs/handoff/CURRENT.md`.
+- Closed loop: [`monitor-dashboard-tf.md`](monitor-dashboard-tf.md)
+- MCP dual clients: [`owl-mcp-cursor.md`](owl-mcp-cursor.md)
+- Payload tests: `bash scripts/run-emit-payload-tests.sh`
+- Status: [`../handoff/CURRENT.md`](../handoff/CURRENT.md)

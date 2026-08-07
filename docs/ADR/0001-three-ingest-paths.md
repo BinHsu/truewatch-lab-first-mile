@@ -33,8 +33,8 @@ documented and runnable for forkers.
 - Runbooks must keep Client Token (OWL/Open API) distinct from Workspace Token
   (ingest).
 - DDTrace slice depends on a working DataKit with `ddtrace` enabled.
-- Day-1 may still defer Monitor/Dashboard; ingest visibility in Explorer is the
-  acceptance bar per path unless a later decision expands scope.
+- Day-1 deferred Monitor/Dashboard; ingest visibility in Explorer was the acceptance bar per path
+  until [ADR-0004](0004-tf-json-closed-loop.md) expanded scope (v0.2.0 closed loop).
 
 ## Addendum — 2026-08-04 (fourth path: OTel; dual signal on APM slices)
 
