@@ -13,13 +13,18 @@ commits, or this file.
 | OWL / Open API | **API Key Secret** (`DF-API-KEY`) | **Management → API Key Management** ([docs](https://docs.truewatch.com/management/api-key/)) | Key (Secret) from API Key details — **not** Key ID |
 | DataKit + DataWay write | **Workspace Token** | **Management → Workspace Settings → Token** | usually starts with `tkn_` |
 | RUM Public DataWay only | RUM **Client Token** | **Management → Client Tokens** ([docs](https://docs.truewatch.com/management/client-token/)) | hex-like; **cannot** call Open API / OWL |
+| N3 mailGroup `to` | **Workspace member UUID** | **Management → Members**, or `owl.member.list` | `acnt_…` — **not** a token; bare external email does not resolve |
+
+**Cold start (emit only):** do **§5** first — uncomment `TRUEWATCH_WORKSPACE_TOKEN` +
+`DATAWAY_URL` in `.env`. OWL (§3–4, §6), MCP, and `LAB_ALERT_*` are **not** required for
+DataWay ingest.
 
 **Gotcha `[VERIFIED]` 2026-08-04:** creating `lab-first-mile-owl` under **Client Tokens** produced a RUM Client Token. DataWay ingest still worked (Workspace Token). `owl exec` / Open API returned `401 ft.InvalidAPIKey`. OWL needs an **API Key Secret**, not a Client Token.
 
 **Working paths `[VERIFIED]` 2026-08-04:** **Management → API Key Management**, or account menu **Personal API Key** — put the Secret in `OWL_TOKEN` / `OWL_API_KEY` / `TRUEWATCH_API_KEY`. Then `owl workspace list` succeeds.
 
 OWL rules: [`docs/truewatch-owl.md`](../truewatch-owl.md).  
-Status: [`docs/handoff/CURRENT.md`](../handoff/CURRENT.md).
+Forker next after credentials: [`dataway-emit.md`](dataway-emit.md) (not the owner handoff).
 
 ---
 
@@ -45,14 +50,34 @@ You need the site so OWL endpoints match the workspace.
 4. Note **Site** (for example Oregon / Singapore / Frankfurt).
 5. Optionally cross-check the login host prefix: `us1-auth`, `ap1-auth`, `eu1-auth`, …
 
-| Site | `OWL_REGISTRY_ENDPOINT` | `OWL_MCP_URL` | `DATAWAY_URL` (host only) |
-|---|---|---|---|
-| Global 1 (Oregon) | `https://us1-owl-api.truewatch.com` | `https://us1-owl-mcp.truewatch.com/mcp` | `https://us1-openway.truewatch.com` |
-| Europe 1 (Frankfurt) | `https://eu1-owl-api.truewatch.com` | `https://eu1-owl-mcp.truewatch.com/mcp` | `https://eu1-openway.truewatch.com` |
-| Asia Pacific 1 (Singapore) | `https://ap1-owl-api.truewatch.com` | `https://ap1-owl-mcp.truewatch.com/mcp` | `https://ap1-openway.truewatch.com` |
-| Africa 1 (South Africa) | `https://za1-owl-api.truewatch.com` | `https://za1-owl-mcp.truewatch.com/mcp` | `https://za1-openway.truewatch.com` |
-| Indonesia 1 (Jakarta) | `https://id1-owl-api.truewatch.com` | `https://id1-owl-mcp.truewatch.com/mcp` | `https://id1-openway.truewatch.com` |
-| Middle East 1 (UAE) | `https://me1-owl-api.truewatch.com` | `https://me1-owl-mcp.truewatch.com/mcp` | `https://me1-openway.truewatch.com` |
+| Site | `OWL_REGISTRY_ENDPOINT` | `OWL_MCP_URL` | `DATAWAY_URL` (host only) | `TRUEWATCH_END_POINT` (Open API / TF) | Tobylike `TOBY_MCP_SITE_KEY` |
+|---|---|---|---|---|---|
+| Global 1 (Oregon) | `https://us1-owl-api.truewatch.com` | `https://us1-owl-mcp.truewatch.com/mcp` | `https://us1-openway.truewatch.com` | `https://us1-openapi.truewatch.com` | `us2` |
+| Europe 1 (Frankfurt) | `https://eu1-owl-api.truewatch.com` | `https://eu1-owl-mcp.truewatch.com/mcp` | `https://eu1-openway.truewatch.com` | `https://eu1-openapi.truewatch.com` | `eu2` |
+| Asia Pacific 1 (Singapore) | `https://ap1-owl-api.truewatch.com` | `https://ap1-owl-mcp.truewatch.com/mcp` | `https://ap1-openway.truewatch.com` | `https://ap1-openapi.truewatch.com` | `ap2` ⚠️ |
+| Asia Pacific 2 | `https://ap2-owl-api.truewatch.com` | `https://ap2-owl-mcp.truewatch.com/mcp` | `https://ap2-openway.truewatch.com` | `https://ap2-openapi.truewatch.com` | confirm on legacy `SITE_KEY_MAP` |
+| Africa 1 (South Africa) | `https://za1-owl-api.truewatch.com` | `https://za1-owl-mcp.truewatch.com/mcp` | `https://za1-openway.truewatch.com` | `https://za1-openapi.truewatch.com` | `za2` |
+| Indonesia 1 (Jakarta) | `https://id1-owl-api.truewatch.com` | `https://id1-owl-mcp.truewatch.com/mcp` | `https://id1-openway.truewatch.com` | `https://id1-openapi.truewatch.com` | `id2` |
+
+⚠️ **The legacy SITE_KEY `ap2` means the site Asia Pacific *1*, not the site named ap2.** The
+SITE_KEY column increments the digit (`us1`→`us2`, `eu1`→`eu2`, `ap1`→`ap2`, `za1`→`za2`,
+`id1`→`id2`), so it collides head-on with the real site code `ap2`. Read the row, never the value.
+
+Middle East 1 (UAE) / `me1` **no longer exists** and has been removed from this table.
+`me1-auth.truewatch.com` returns HTTP 503 behind live DNS `[VERIFIED]` 2026-08-11, and the site is
+confirmed retired. Do not add it back.
+
+Site hosts above were probed on 2026-08-11 `[VERIFIED]`: `ap2-owl-api` and `ap2-openapi` answer 200;
+`ap2-owl-mcp` and `ap2-openway` answer 404 to a bare `HEAD /`, which is exactly what the known-good
+`id1-owl-mcp` / `us1-openway` do. A deliberately fake subdomain fails DNS outright (`HTTP 000`), so
+there is no wildcard and a resolving name means a real host.
+
+Tobylike MCP host is **global** (`https://us1-toby-ai.truewatch.com/toby_ai_mcp/mcp`); the
+`Endpoint=<SITE_KEY>` header selects the Open API region (column above). SITE_KEY values
+match legacy `SITE_KEY_MAP` on
+[MCP Server (Legacy)](https://docs.truewatch.com/owl/mcp-server/) — use that page **only**
+for the map; day-to-day prefer OWL MCP ([`truewatch-owl.md`](../truewatch-owl.md)).
+If a site is missing from the table, confirm OpenAPI host from Console / install docs before guessing.
 
 `DATAWAY_URL` for **id1** was probed reachable (`curl -I` → HTTP 400, host exists)
 `[VERIFIED]` 2026-08-04. Prefer the URL embedded in **Integrations → DataKit**
@@ -335,7 +360,7 @@ Re-run Step B to upgrade; it is safe to repeat with the same `.env`.
 
 1. `which owl` resolves  
 2. `owl sync` exits 0  
-3. Continue from `docs/handoff/CURRENT.md` (next lab milestone after CLI)
+3. Continue with ingest: [`dataway-emit.md`](dataway-emit.md) (or README Suggested fork order)
 
 Optional later: install
 [owl-diagnostics](https://github.com/TrueWatchTech/ai-skills/tree/main/owl-diagnostics)

@@ -31,26 +31,39 @@ Record `finished_utc=…` in `docs/handoff/CURRENT.md`.
 
 ### 3.1 Config template (no secrets in git)
 
-Tracked example: [`.cursor/mcp.json.example`](../../.cursor/mcp.json.example) — **both** servers.
+Tracked example: [`.cursor/mcp.json.example`](../../.cursor/mcp.json.example) — **both** servers
+(id1-shaped defaults).
 
 | Server key | URL | Auth header value |
 |---|---|---|
-| `truewatch-owl` | `https://id1-owl-mcp.truewatch.com/mcp` | `Bearer <API Key Secret>` |
-| `truewatch-toby-legacy` | `https://us1-toby-ai.truewatch.com/toby_ai_mcp/mcp` | `<API Key Secret>;Endpoint=id2` |
+| `truewatch-owl` | your site’s `OWL_MCP_URL` (table in credentials §2) | `Bearer <API Key Secret>` |
+| `truewatch-toby-legacy` | `https://us1-toby-ai.truewatch.com/toby_ai_mcp/mcp` (global) | `<API Key Secret>;Endpoint=<SITE_KEY>` |
 
 Notes:
 
 - There is **no** `id1-toby-ai.truewatch.com` DNS — Tobylike is a **global** host; workspace site is
-  selected with **`Endpoint=<SITE_KEY>`**. For this lab’s id1 / Jakarta OpenAPI, SITE_KEY = **`id2`**
-  (see legacy docs `SITE_KEY_MAP`).
-- Copy example → local `.cursor/mcp.json` (gitignored) and substitute the real secret.
-- Replayable HTTP twin (no Cursor required):
+  selected with **`Endpoint=<SITE_KEY>`**. For Indonesia / id1 OpenAPI, SITE_KEY = **`id2`**.
+  Full SITE_KEY column: [`owl-cli-credentials.md`](owl-cli-credentials.md) §2 (legacy map link there).
+- Copy example → local `.cursor/mcp.json` (gitignored). **Paste** the API Key Secret — Cursor often
+  does **not** expand `${ENV}` in MCP headers. Replace the OWL URL if your site is not id1.
+- Replayable HTTP twin (reads `OWL_MCP_URL` / `TOBY_MCP_SITE_KEY` from `.env` when set):
 
 ```bash
 python3 scripts/mcp-dual-smoke.py
+python3 scripts/mcp-dual-smoke.py --require-data   # after emitting, to assert the data checks
 ```
 
-Expect `mcp_dual_smoke=OK`.
+Against **your** workspace (set site env vars first if not id1), expect one of:
+
+| Final line | Meaning |
+|---|---|
+| `mcp_dual_smoke=OK all checks` | transport, auth **and** the data checks passed |
+| `mcp_dual_smoke=OK transport+auth; N data checks SKIPPED: …` | reached both servers, but nothing recent to query |
+
+A skip is **not** a pass. It means the workspace had no `last(ping)` or no `lab-first-mile`
+checkers — normal before an emit or before `terraform apply`, and a real problem after one. Run
+with `--require-data` when you have just emitted: skips then exit non-zero. Transport, handshake
+and auth failures (`401`, `InvalidAPIKey`, missing `Mcp-Session-Id`) always fail regardless.
 
 ### 3.2 Intent → tools
 

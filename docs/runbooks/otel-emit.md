@@ -66,7 +66,9 @@ Expect `metrics_post=OK` and `traces_post=OK` (HTTP 200 or 202).
 
 ---
 
-## 4. OWL verify first (Group A)
+## 4. OWL verify preferred (Group A)
+
+Prefer OWL when installed. **Console (§5) alone** is enough to prove emit without `owl`.
 
 Widen window if needed. Service name has a hyphen — quote it.
 
@@ -97,14 +99,14 @@ traces `trace_id=31f5553f98c1c2a641b5dbcb63b79362` and `bc637a8d69523ceda08afaa3
 
 ---
 
-## 5. Console (Group B) — after OWL
+## 5. Console (Group B)
 
 | Signal | Console | What to find |
 |---|---|---|
 | Metric | **Metrics** → Explorer | Measurement **`otel_service`**, field **`truewatch_lab_first_mile.ping`**, filter **`path=otel`** |
 | Span | **APM** → Traces | `service=lab-emitter`, open → **`trace_id`** |
 
-OWL first, then Console (same rule as ddtrace runbook). Four-path console map:
+OWL preferred when available, then Console. Four-path console map:
 [`README.md`](../../README.md#compare-all-four-in-the-web-console).
 
 ---

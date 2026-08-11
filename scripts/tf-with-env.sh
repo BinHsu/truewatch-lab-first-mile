@@ -9,7 +9,8 @@ TF_DIR="${ROOT}/terraform"
 
 if [[ ! -f "${ENV_FILE}" ]]; then
   echo "MISSING: ${ENV_FILE}" >&2
-  echo "Copy .env.example → .env and set LAB_ALERT_EMAIL, OWL_TOKEN (or TRUEWATCH_ACCESS_TOKEN)." >&2
+  echo "Copy .env.example → .env and set LAB_ALERT_MEMBER_UUID (acnt_… preferred) or LAB_ALERT_EMAIL," >&2
+  echo "plus OWL_TOKEN (or TRUEWATCH_ACCESS_TOKEN). See docs/runbooks/monitor-dashboard-tf.md." >&2
   exit 1
 fi
 

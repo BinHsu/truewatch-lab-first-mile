@@ -119,7 +119,8 @@ owl exec owl.data.query dql_namespace=M \
   query_text="M::truewatch_lab_first_mile:(last(ping), count(ping)) { path = 'datakit' } [6h]"
 ```
 
-`[VERIFIED]` 2026-08-04 on id1: two `path=datakit` points with `ping=1` after live
+`[VERIFIED]` 2026-08-04 on id1: two `path=datakit` points after live emit (then-current
+value `ping=1`; lab default is now **2** via `scripts/lab_path_values.py`).
 Compose emit; measurement `dk` present while the container was running.
 
 ---

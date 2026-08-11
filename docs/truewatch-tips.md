@@ -35,6 +35,59 @@ Tags like `lab-first-mile` may still appear in filters.
 
 `[VERIFIED]` 2026-08-06 id1 — after `0→1`, `lab-first-mile` appeared in the list.
 
+### Chart **global unit** appends the unit name to *string* columns
+
+**Symptom:** a table column holding a string (e.g. a representative `trace_id` pulled in with
+`first()` / `last()`) renders as `267b767a28823e47 default` — a literal ` default` suffix that is
+not in the data. Numeric columns in the same table look fine (`50.39 百万`).
+
+**Cause:** the chart's unit is set globally, not per field:
+
+```json
+"unitType": "global",
+"globalUnit": ["number", "default"]
+```
+
+A global unit applies to **every** column. A numeric column consumes it as formatting; a string
+column cannot, so the UI appends the unit's *name* — which for the default number unit is the word
+`default`. It is a rendering artifact, not a backend field and not a DQL artifact.
+
+**Confirm it is rendering, not data:** run the chart's own DQL through `owl.data.query` and look at
+the raw JSON. If the value comes back clean, the suffix is being added by the Console.
+
+**Fix:** chart settings → unit → switch from global to **per field**; give the count column the
+unit and leave the string column blank (`"unitType": "custom"` with a `units` entry per field).
+
+**Do not** try to fix this in DQL. DQL has no display-unit syntax at all — searching the DQL
+reference for `unit` / `单位` returns only duration units (`30s`, `1h`), arithmetic conversion
+(`response_time / 1000`), and unrelated field names.
+
+`[VERIFIED]` 2026-08-10 us1 — raw `owl.data.query` returned `"traceid{…}": "267b767a28823e47"`
+with no suffix while the Console rendered ` default`.
+`[CROSS-CHECKED]` across one dashboard's 52 charts: only charts carrying
+`globalUnit: ["number","default"]` showed the suffix; charts with `globalUnit: []` did not.
+Not A/B-confirmed visually.
+
+### `first()` / `last()` on a grouped field is a *representative sample*, not an aggregate
+
+**Symptom:** a reader assumes the `trace_id` column of a `BY service` table identifies all N million
+errors in that row, rather than one example.
+
+**Cause:** per the DQL reference, `first` returns the value from the **earliest** row in the group,
+`last` the **latest** (`last` expands array-typed fields; `last_row` does not). Under `BY`, each row
+is a group of many records, so the column is a drill-in pointer to a single record.
+
+**Also worth knowing:** wrapping the field is **not** required — a bare field alongside `count(*)`
+under `BY` validates and executes. But which record's value you get is then unspecified, so
+`first()` / `last()` is how you make it deterministic and self-documenting. `[VERIFIED]` 2026-08-10
+us1 — `check_dql` returned `valid=true` for both forms and both executed. Which record the bare
+form picks is `UNVERIFIED`.
+
+**Fix:** label the column so the meaning survives the handoff — `first_traceid` / `latest_traceid`
+beats `traceid`.
+
+`[VERIFIED]` 2026-08-10 us1 — `owl.data.search_dql_docs` → `DQL Functions.md` L120–149.
+
 ---
 
 ## Notify / mailGroup (N3)
@@ -153,6 +206,44 @@ sit on **`otel_service`** with field **`truewatch_lab_first_mile.ping`** (dots k
 RUM-only.
 
 `[VERIFIED]` 2026-08-04 — `docs/runbooks/owl-cli-credentials.md`, `docs/truewatch-owl.md`.
+
+### An API Key is bound to a **region**, and the wrong region returns the *same* `401`
+
+**Symptom:** a key that works stops working, with `401 ft.InvalidAPIKey` — byte-identical to the
+error you get from a genuinely wrong or revoked key. Easy to misread as "the key expired", so people
+go and mint a new one that fails the same way.
+
+**Cause:** the key is scoped to **(region, workspace)**. `OWL_REGISTRY_ENDPOINT` carries the region
+in its hostname prefix (`id1-`, `us1-`, `ap1-`, …). Pointing a valid key at another region's
+endpoint is rejected as an invalid key, not as a wrong-region error.
+
+**Fix:** change endpoint and key **together** — they are one unit. Before re-issuing a key, re-check
+the endpoint prefix against the workspace's site.
+
+```bash
+owl workspace current    # shows Registry Endpoint + credential source
+```
+
+`[VERIFIED]` 2026-08-10 us1 — same key, endpoint varied: `id1-owl-api` listed the workspace;
+`us1-owl-api` and `ap1-owl-api` both returned `401 ft.InvalidAPIKey`.
+
+**Corollary:** naming credential files by region alone does not identify a key — one region can hold
+many workspaces (us1 held 6 on 2026-08-10). Key them by **(site, workspace)**.
+
+### `owl` has env vars for endpoint and key, but **none** for workspace
+
+**Symptom:** looking for an `OWL_WORKSPACE` to complete an env-driven setup, and not finding one.
+
+**Cause:** the complete set is `OWL_REGISTRY_ENDPOINT`, `OWL_TOKEN`, `OWL_API_KEY`, `OWL_DIR`,
+`OWL_NO_UPDATE_CHECK`. Workspace selection lives in `owl workspace use`, which writes local config.
+
+**Fix:** since a key is already workspace-scoped, swapping the key *is* the workspace switch — keep
+endpoint and key paired in one file per context. Do not mix the two mechanisms: the binary warns
+`workspace use will not persist …; set registry.endpoint in config before switching workspaces`, so
+an env-supplied endpoint silently defeats `owl workspace use`.
+
+`[VERIFIED]` 2026-08-10 — `OWL_*` strings extracted from the v1.2.1 binary; no workspace variable
+exists. `OWL_API_KEY` wins over `OWL_TOKEN`; env wins over config.
 
 ### DataWay Cloudflare **1010** on default Python User-Agent
 

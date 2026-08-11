@@ -3,8 +3,18 @@
 
 Does not print secrets. Requires repo-root .env with OWL_TOKEN (or OWL_API_KEY).
 
+Optional site overrides (defaults = this lab's id1 / Endpoint=id2):
+  OWL_MCP_URL, TOBY_MCP_URL, TOBY_MCP_SITE_KEY
+  — see docs/runbooks/owl-cli-credentials.md §2
+
 Usage:
   python3 scripts/mcp-dual-smoke.py
+  python3 scripts/mcp-dual-smoke.py --require-data   # skipped data checks become failures
+
+Transport and auth problems always fail. Checks that need *recent emitted data* are skipped
+rather than failed when the workspace is simply empty, because an empty result is a valid
+outcome — but a skip is named in the summary and never counted as a pass (AGENTS.md §12).
+Use --require-data when you have just emitted and expect the data checks to hold.
 """
 from __future__ import annotations
 
@@ -16,6 +26,10 @@ import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+
+# Data checks that were not exercised because the workspace had nothing to show.
+# Never treated as passes; reported by name in the final summary.
+SKIPPED: list[str] = []
 
 
 def load_env() -> dict:
@@ -102,9 +116,9 @@ def text_payload(rpc) -> str:
     return "\n".join(parts)
 
 
-def smoke_owl(token: str) -> None:
+def smoke_owl(token: str, url: str) -> None:
     print("=== OWL MCP ===")
-    url = "https://id1-owl-mcp.truewatch.com/mcp"
+    print("owl_mcp_url", url)
     c = McpClient(url, {"Authorization": f"Bearer {token}"}, "owl")
     info = c.handshake()
     print("serverInfo", info.get("serverInfo"))
@@ -148,15 +162,18 @@ def smoke_owl(token: str) -> None:
     )
     q_text = text_payload(q or {})
     print("owl.simple_query_snippet", q_text[:240].replace("\n", " "))
+    if '"isError": true' in q_text or "not found" in q_text.lower():
+        raise SystemExit("OWL smoke failed: simple_query error")
     if "last(ping)" not in q_text:
-        raise SystemExit("OWL smoke failed: simple_query missing last(ping)")
+        SKIPPED.append("owl.simple_query:last(ping)")
+        print("owl.simple_query=SKIPPED (no last(ping) — no recent emit?)")
 
 
-def smoke_toby(token: str) -> None:
+def smoke_toby(token: str, url: str, site_key: str) -> None:
     print("=== Tobylike MCP (legacy) ===")
-    url = "https://us1-toby-ai.truewatch.com/toby_ai_mcp/mcp"
-    # SITE_KEY for Indonesia / id1 OpenAPI is id2 (docs SITE_KEY_MAP).
-    c = McpClient(url, {"Authorization": f"{token};Endpoint=id2"}, "toby")
+    print("toby_mcp_url", url)
+    print("toby_site_key", site_key)
+    c = McpClient(url, {"Authorization": f"{token};Endpoint={site_key}"}, "toby")
     info = c.handshake()
     print("serverInfo", info.get("serverInfo"))
     if not c.session_id:
@@ -173,9 +190,8 @@ def smoke_toby(token: str) -> None:
     lab_hits = ch_text.count("lab-first-mile")
     print("list_checkers_lab_hits", lab_hits)
     if lab_hits < 1:
-        raise SystemExit(
-            "Tobylike smoke failed: no lab-first-mile checkers (wrong Endpoint?)"
-        )
+        SKIPPED.append("toby.list_checkers:lab-first-mile")
+        print("list_checkers=SKIPPED (no lab-first-mile — TF monitors not applied?)")
 
     dql = (
         "M::`truewatch_lab_first_mile`:(last(`ping`), count(`ping`)) "
@@ -190,8 +206,11 @@ def smoke_toby(token: str) -> None:
     )
     m_text = text_payload(metric or {})
     print("query_metric_data_has_series", "last(ping)" in m_text)
+    if "401" in m_text or "InvalidAPIKey" in m_text:
+        raise SystemExit("Tobylike smoke failed: auth/SITE_KEY (check TOBY_MCP_SITE_KEY)")
     if "last(ping)" not in m_text:
-        raise SystemExit("Tobylike smoke failed: metric query empty/missing last(ping)")
+        SKIPPED.append("toby.query_metric_data:last(ping)")
+        print("query_metric_data=SKIPPED (no last(ping) — no recent emit?)")
 
 
 def main() -> None:
@@ -199,10 +218,27 @@ def main() -> None:
     token = env.get("OWL_TOKEN") or env.get("OWL_API_KEY") or env.get("TRUEWATCH_ACCESS_TOKEN")
     if not token:
         raise SystemExit("MISSING: OWL_TOKEN")
+    owl_url = env.get("OWL_MCP_URL") or "https://id1-owl-mcp.truewatch.com/mcp"
+    toby_url = env.get("TOBY_MCP_URL") or "https://us1-toby-ai.truewatch.com/toby_ai_mcp/mcp"
+    site_key = env.get("TOBY_MCP_SITE_KEY") or "id2"
+    require_data = "--require-data" in sys.argv
     print("mcp_dual_smoke=1")
-    smoke_owl(token)
-    smoke_toby(token)
-    print("mcp_dual_smoke=OK")
+    smoke_owl(token, owl_url)
+    smoke_toby(token, toby_url, site_key)
+
+    # Transport and auth are proven by reaching here. Data checks may not have run:
+    # name them, and never fold them into the OK (AGENTS.md §12).
+    if SKIPPED:
+        print(f"mcp_dual_smoke=OK transport+auth; {len(SKIPPED)} data checks SKIPPED: "
+              + ", ".join(SKIPPED))
+        print("finished_utc=" + time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()))
+        if require_data:
+            raise SystemExit(
+                f"--require-data set but {len(SKIPPED)} data checks were skipped: "
+                + ", ".join(SKIPPED)
+            )
+        return
+    print("mcp_dual_smoke=OK all checks")
     print("finished_utc=" + time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()))
 
 

@@ -3,13 +3,13 @@
     "truewatch-owl": {
       "url": "https://id1-owl-mcp.truewatch.com/mcp",
       "headers": {
-        "Authorization": "Bearer ${OWL_TOKEN}"
+        "Authorization": "Bearer PASTE_OWL_API_KEY_SECRET"
       }
     },
     "truewatch-toby-legacy": {
       "url": "https://us1-toby-ai.truewatch.com/toby_ai_mcp/mcp",
       "headers": {
-        "Authorization": "${OWL_TOKEN};Endpoint=id2"
+        "Authorization": "PASTE_OWL_API_KEY_SECRET;Endpoint=id2"
       }
     }
   }

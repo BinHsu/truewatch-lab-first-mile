@@ -27,7 +27,10 @@ cp .env.example .env   # then fill credentials — see runbook below
 ```
 
 Credentials: [`docs/runbooks/owl-cli-credentials.md`](docs/runbooks/owl-cli-credentials.md)  
-(OWL API key ≠ Workspace Token ≠ RUM Client Token.)
+(OWL API key ≠ Workspace Token ≠ RUM Client Token ≠ member `acnt_…`.)
+
+**First emit minimum:** uncomment `TRUEWATCH_WORKSPACE_TOKEN` + `DATAWAY_URL` in `.env`
+(credentials §5). OWL / MCP / `LAB_ALERT_*` are optional until you need them.
 
 ---
 
@@ -107,12 +110,13 @@ Per-path console steps: runbooks linked under [Quick commands](#quick-commands).
 
 ### Suggested fork order
 
-1. Credentials → `.env`
-2. **`dataway`** (no DataKit container) — fastest smoke
+1. Credentials → `.env` — **§5 ingest first** (Workspace Token + DataWay)
+2. **`dataway`** (no DataKit container) — fastest smoke  
+   Host fallback (no Docker): `EMIT_MODE=dataway python3 scripts/emit.py` after `source .env`
 3. Start DataKit profile → **`datakit`**
 4. Same DataKit → **`ddtrace`**, then **`otel`** (dual metric+span)
-5. Optional: OWL DQL before Console (runbooks say OWL-first for APM paths)
-6. Console: compare four using the table above (`by path` for the LP pair)
+5. Verify: OWL DQL **preferred** when `owl` is installed; **Console alone** is enough to prove emit
+6. Optional later: TF closed loop, MCP dual smoke (their runbooks)
 
 ---
 
@@ -124,6 +128,9 @@ bash scripts/run-emit-payload-tests.sh
 
 # Load credentials (never commit .env)
 set -a && source .env && set +a
+
+# No Docker? DataWay on host Python is enough for the first smoke:
+#   EMIT_MODE=dataway python3 scripts/emit.py
 
 # Mode selection: set EMIT_MODE (compose/K8s-style). Optional CLI --mode still works
 # but docs prefer the env form.

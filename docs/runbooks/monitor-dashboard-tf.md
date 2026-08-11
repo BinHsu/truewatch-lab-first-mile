@@ -49,8 +49,12 @@ If you skip this, plan fails on missing `lab_alert_email` / access token.
    - **`LAB_ALERT_MEMBER_UUID`** (preferred — `acnt_…` from Members / `owl.member.list`)
    - or `LAB_ALERT_EMAIL` only if that mailbox is already a workspace member
    - `OWL_TOKEN` or `TRUEWATCH_ACCESS_TOKEN` (API Key **Secret**, write-capable for notify/monitor/dashboard)
-3. Open API endpoint for the site (default id1 in `variables.tf`; override with `TRUEWATCH_END_POINT` / `TF_VAR_truewatch_end_point`)
+3. Open API endpoint for the site — default in `variables.tf` is **id1**
+   (`https://id1-openapi.truewatch.com`). Non-id1: set `TRUEWATCH_END_POINT` /
+   `TF_VAR_truewatch_end_point` from the site table in
+   [`owl-cli-credentials.md`](owl-cli-credentials.md) §2.
 4. Optional: understand local state will appear under `terraform/` and must not be committed
+5. Need `terraform` ≥ 1.0 on `PATH` (see Install above) before `tf-with-env.sh`
 
 `terraform.tfvars.example` is optional file-based override; real `terraform.tfvars` stays gitignored.
 

@@ -64,9 +64,12 @@ STATSD_HOST=127.0.0.1 STATSD_PORT=8125 DATAKIT_URL=http://127.0.0.1:9529 \
 
 ---
 
-## Verify — OWL CLI **first** (required before Console)
+## Verify — OWL CLI preferred (Console also OK)
 
-Group A gate. Do **not** treat the slice as done until these succeed.
+Prefer OWL when installed (faster, absolute timestamps). **Console alone** is enough to
+prove emit if you do not have `owl` yet — then skip to Console verify below.
+
+When using OWL, do **not** treat the slice as done until these succeed:
 
 ```bash
 set -a && source .env && set +a
@@ -95,7 +98,7 @@ Record command outputs (redacted) and absolute times in
 
 ---
 
-## Verify — TrueWatch Web Console (after OWL)
+## Verify — TrueWatch Web Console
 
 | Signal | Where | What to look for |
 |---|---|---|
