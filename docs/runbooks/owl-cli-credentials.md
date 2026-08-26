@@ -224,6 +224,23 @@ Optional reachability check (no secret; 400/404 both mean the host answered):
 curl -sS -o /dev/null -w '%{http_code}\n' -I https://id1-openway.truewatch.com
 ```
 
+🔴 **`[VERIFIED]` 2026-08-26: that check can pass while writes are refused.** Same
+machine, same minute, same token: `id1-openway.truewatch.com` answered `/v1/ping` with
+**200** and refused `POST /v1/write/logging` with **403 `error code: 1010`** — a
+plain-text, Cloudflare-style block, not DataWay's JSON error shape. The twin brand
+domain `id1-openway.guance.com` answered **200** for both. Same backend, two domains.
+
+**So a reachability check on the host is not a probe for the write path.** This is not
+theoretical for this lab: with the domain above in `DK_DATAWAY`, the Compose DataKit
+returned HTTP 200 to every write while queueing them behind that 403 — shipping nothing,
+reporting nothing. Switching only the host (token unchanged) made the same payload land
+in ~75 s.
+
+The real probe is a throwaway write followed by a query. Prepare both domains and retry
+on the other when a write returns 403 with a plain-text `1010`; do **not** go looking for
+a token problem — the interception is host-level and hits token-less requests too, and it
+is intermittent, so a hardcoded winner is a future outage with no error attached.
+
 ### Step W4 — map into `.env`
 
 Add or fill these keys in **`.env`** (names also listed in `.env.example`):
