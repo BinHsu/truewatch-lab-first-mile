@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import argparse
 import os
+import re
 import sys
 import time
 import urllib.error
@@ -36,6 +37,16 @@ USER_AGENT = (
     "(+https://github.com/BinHsu/truewatch-lab-first-mile)"
 )
 
+
+
+def run_tags() -> str:
+    """DEFAULT_TAGS plus run=<LAB_RUN_ID> when set (lowercase letters, digits, '-')."""
+    rid = (os.environ.get("LAB_RUN_ID") or "").strip()
+    if not rid:
+        return DEFAULT_TAGS
+    if not re.fullmatch(r"[a-z0-9-]{1,64}", rid):
+        raise SystemExit("LAB_RUN_ID must be 1-64 of [a-z0-9-]")
+    return f"{DEFAULT_TAGS},run={rid}"
 
 def _redact_url(url: str) -> str:
     parts = urllib.parse.urlsplit(url)
@@ -80,14 +91,14 @@ def resolve_write_url(category: str) -> str:
 
 def line_protocol_metric(value: float, ts_ns: int) -> str:
     # measurement,tags fields timestamp
-    return f"{MEASUREMENT},{DEFAULT_TAGS} ping={value} {ts_ns}"
+    return f"{MEASUREMENT},{run_tags()} ping={value} {ts_ns}"
 
 
 def line_protocol_log(message: str, ts_ns: int) -> str:
     # logging points commonly use status/message-style fields; keep synthetic & short
     safe = message.replace(" ", "\\ ").replace(",", "\\,")
     return (
-        f"{MEASUREMENT},{DEFAULT_TAGS},status=info "
+        f"{MEASUREMENT},{run_tags()},status=info "
         f'message="{safe}" {ts_ns}'
     )
 

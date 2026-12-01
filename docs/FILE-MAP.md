@@ -120,6 +120,11 @@ The rows below describe the scaffold as shipped. **Replace them as you replace t
 | `scripts/safe-exec.sh` | Wraps a destructive command in preview → confirm → log → execute, so destruction is never the silent default. | Anyone aliasing a dangerous command |
 | `scripts/security-benchmark.py` | Security asserted as a benchmark rather than a review item. **Ships with three unimplemented benchmarks that report `NOT-IMPLEMENTED` and are never counted as passes.** `--require-implemented` turns it into a gate once wired. | CI; whoever specialises the benchmarks per stack |
 | `scripts/tf-with-env.sh` | Sources `.env`, sets `TF_VAR_lab_alert_email` + `TRUEWATCH_ACCESS_TOKEN`, runs `terraform` in `terraform/`. | Forkers / anyone planning or applying v0.2.0 TF |
+| `scripts/check/lib.sh` | Shared helpers for the four checks: `PASS`/`FAIL`/`RESULT` lines, `.env` loading, Compose-project inventory. | The scripts below |
+| `scripts/check/check-credentials.sh` | Chapter 1: owl present, API key accepted (workspace name only), DataWay token from the same workspace. | Course readers before the first emit |
+| `scripts/check/check-clean.sh` | Before a chapter: no container/volume/network/image of this Compose project. | Course readers |
+| `scripts/check/load-ramp.sh` | Emit `--count N` steps (max 50) tagged `run=`, reconcile sent = found via owl DQL. | Course readers after an emit works |
+| `scripts/check/verify-empty.sh` | After teardown: same inventory as check-clean, all empty. | Course readers |
 | `scripts/emit.py` | Unified emitter: prefer `EMIT_MODE`; optional `--mode`; `--count` / `--interval` (default 5s). | Anyone emitting lab telemetry |
 | `scripts/lab_path_values.py` | Lab contract: default metric values per path (1/2/3/4); identity remains `path` tag. | `emit_*.py`; docs; dashboard demo |
 | `scripts/emit-dashboard-demo.sh` | Four-path emit with time stagger; uses `lab_path_values` defaults. | Dashboard / Metric Analysis multi-series |
