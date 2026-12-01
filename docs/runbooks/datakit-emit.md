@@ -41,46 +41,24 @@ print("dk_dataway_token=set" if "token=" in (p.query or "") else "MISSING token 
 PY
 ```
 
-#### 1a. Which workspace this lab reports to — and the demo-joint fallback
+#### 1a. Which workspace this lab reports to
 
-**Measured 2026-08-26.** `DK_DATAWAY` currently resolves to:
-
-| | |
-|---|---|
-| host | `https://id1-openway.truewatch.com` |
-| workspace | **`Bin workspace`** (`wksp_86efa08ae4f34892b…`) — the operator's **personal** space |
-| identity check | that workspace's own DataWay token matches the one in `DK_DATAWAY` (compared by SHA-256 prefix, never printed) |
-
-So anything this lab emits lands in a personal workspace, not a shared one. That is fine for
-emit smoke tests; it is the wrong target when the point is a **shared** reproduction.
-
-**Fallback target: the demo joint** — `id1-TrueWatch-JointDemo`
-(`wksp_ab0ecfadd0c0424b9014a9fe4b51b241`, `customer: TW`, i.e. our own space, same `id1` region,
-free to write/delete).
-
-🔴 **It needs its own DataWay token — the two are different.** Measured: the two tokens'
-SHA-256 prefixes differ (`1eefdfa0…` vs `4b55748d…`). Reusing this lab's token will not write
-there. Get the right one (no secret belongs in this file):
+DataKit writes to the workspace whose DataWay token is in `DK_DATAWAY` — your own. Confirm that the
+token and your API key point at the same workspace before you emit (prints the workspace name only,
+never a key or token):
 
 ```bash
-# 1. workspace API key lives in ~/.config/truewatch/servers.json, entry id1-TrueWatch-JointDemo
-# 2. that key -> the workspace's DataWay token, in content.token:
-curl -sS -H "DF-API-KEY: <that key>"   https://id1-openapi.truewatch.com/api/v1/workspace/get | jq -r .content.token
+bash scripts/check/check-credentials.sh
 ```
 
-⚠️ **Set the host as well, not only the token.** Measured the same day, same machine, same
-minute: `id1-openway.truewatch.com` answered `/v1/ping` with **200** but rejected
-`POST /v1/write/logging` with **403 `error code: 1010`** (Cloudflare-style interception, plain
-text, not DataWay's JSON error shape); `id1-openway.guance.com` answered **200** for both.
-They are two brand domains on the same backend.
+⚠️ **Set the host as well, not only the token.** `<site>-openway.truewatch.com` can answer
+`/v1/ping` with **200** while rejecting `POST /v1/write/...` with **403 `error code: 1010`**
+(Cloudflare-style interception, plain text, not DataWay's JSON error shape); the twin domain
+`<site>-openway.guance.com` is the same backend. Measured on 2026-08-26 for `id1`.
 
 🔴 **So `/v1/ping` is not a probe for writes** — a health check passing says nothing about the
 write path, and the interception is intermittent. Prepare both domains and retry on the other
 when a write returns 403 with a plain-text `1010`; do not go looking for a token problem.
-
-⚠️ This section is a note only: it does not change `.env`, `docker-compose.yml`, or any default.
-The lab was deliberately frozen (`bb4f926 Freeze the lab`), so switching target stays a
-deliberate act by whoever needs it.
 
 ### 2. Start DataKit (profile `datakit`)
 

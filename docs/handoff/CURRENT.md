@@ -8,24 +8,22 @@
 > do the thing. Then update with the result. A post-hoc-only handoff is worthless precisely when it
 > is needed. See `AGENTS.md` §4.
 
-**Last updated:** 2026-08-11 — **the lab is FROZEN at this commit.** Last release is **v0.3.0**
-(https://github.com/BinHsu/truewatch-lab-first-mile/releases/tag/v0.3.0, tag commit `3d6c4d0`).
-Everything below it is complete, reviewed and pushed; the docs second-pass (`969bc63`), the forker
-third-pass and a final correctness pass all landed together on 2026-08-11.
+**Last updated:** 2026-12-01 — **v0.4.0 is built locally (not pushed, not tagged).** Last
+published release is **v0.3.0** (https://github.com/BinHsu/truewatch-lab-first-mile/releases/tag/v0.3.0,
+tag commit `3d6c4d0`).
 
-**There is no v0.4.0 and no roadmap — this is deliberate, not an unfinished state.** Owner decided
-on 2026-08-11 to stop here. Blockers: none. Nothing is half-done, and the working tree is clean.
-
-**Ongoing TrueWatch tooling work has moved to `TrueWatchTech/truewatch-ai-toolkit`** (staged in a
-private working copy first). Do not restart feature work here to avoid the move. What still belongs
-in this repo: corrections that would otherwise leave a forker following instructions that are wrong.
+v0.4.0 turns the lab into chapters 1-5 of a self-paced course (README "Course"): a credentials
+check for chapter 1, and the three standard checks (`check-clean`, `load-ramp`, `verify-empty`)
+with the same `PASS`/`FAIL`/`RESULT` form as the middle-mile lab
+([BinHsu/truewatch-lab-flowports](https://github.com/BinHsu/truewatch-lab-flowports)). The two
+repositories link to each other. Changes ship as new tags; earlier tags stay as they are.
 
 ---
 
 ## 1. Read these first
 
 1. `docs/handoff/CURRENT.md` (this file)
-2. `CHANGELOG.md` (v0.3.0)
+2. `CHANGELOG.md` (v0.4.0)
 3. `docs/runbooks/owl-mcp-cursor.md`
 4. `docs/truewatch-tips.md`
 5. `README.md`
@@ -73,27 +71,22 @@ v0.3.0 pushed + tagged. Live TF UUIDs from v0.2.0 (may drift if replaced):
 
 ## 7. Current blockers, in priority order
 
-None for v0.3.0.
+None for the code. `load-ramp` reconciliation has not yet run against a live workspace (see §9).
 
 ## 8. AWAITING DECISION — owner only
 
-None. The lab is frozen; there is no pending decision and no next tag planned.
+- Push `main` and cut tag `v0.4.0`.
 
 ## 9. Exact next safe action
 
-**None — the lab is frozen and the working tree is clean.** Verify that and stop:
+With working credentials in `.env`:
 
 ```bash
-git status -sb                     # expect: clean, in sync with origin/main
-git log origin/main..HEAD          # expect: empty
+bash scripts/check/check-credentials.sh   # expect RESULT PASS and your workspace name
+bash scripts/check/load-ramp.sh 5 50      # expect sent = found for both steps
 ```
 
-If you arrived here to build something, build it in
-`TrueWatchTech/truewatch-ai-toolkit`, not here.
-
-Reopen this repo only to fix something a forker would otherwise follow into a wrong result — a dead
-site in a table, a command that no longer works. Such a fix is a doc correction, not a new version:
-make it, update `docs/truewatch-tips.md` if it is a TrueWatch gotcha, and leave the tag alone.
+Then push and tag `v0.4.0` once the owner approves.
 
 ## 10. Things that will bite you
 

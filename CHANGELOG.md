@@ -1,5 +1,23 @@
 # Changelog
 
+## v0.4.0 — unreleased (course chapters 1-5 and their checks)
+
+The lab becomes chapters 1-5 of a self-paced course; the middle-mile lab
+([BinHsu/truewatch-lab-flowports](https://github.com/BinHsu/truewatch-lab-flowports)) continues it.
+Readers bring their own workspace, API key and DataWay token. Earlier tags are unchanged.
+
+- README: "Course: chapters 1-5" (tag, goal, checks, middle-mile day page per chapter); "What you
+  need and where to find it" with the public doc page for each item
+- `scripts/check/check-credentials.sh` (chapter 1): owl present; API key accepted (prints the
+  workspace name only); DataWay token belongs to the same workspace; failures name the `.env` field
+- `scripts/check/check-clean.sh`, `verify-empty.sh`: no container, volume, network or image of this
+  lab's Compose project
+- `scripts/check/load-ramp.sh`: emit `--count N` in small steps (default 5, 50; max 50) and
+  reconcile sent = points found for the step's `run=` marker
+- `emit_dataway.py` / `emit_datakit.py`: optional `LAB_RUN_ID` adds tag `run=<id>`; payload
+  unchanged when unset
+- The "frozen" handoff and the shared-workspace fallback note in the DataKit runbook are removed
+
 ## v0.3.0 — 2026-08-06 (OWL MCP + Tobylike MCP)
 
 Dual MCP showcase (ADR-0004) plus CLI replay twin — wiring face, not new ingest/TF features:

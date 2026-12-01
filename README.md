@@ -7,30 +7,82 @@ Public **PDSA lab**: prove a synthetic **first-mile** loop into TrueWatch —
 Checkpoint tags: **[v0.1.0](https://github.com/BinHsu/truewatch-lab-first-mile/releases/tag/v0.1.0)** (paths + UT/CI),
 **[v0.1.1](https://github.com/BinHsu/truewatch-lab-first-mile/releases/tag/v0.1.1)** (forker docs),
 **[v0.2.0](https://github.com/BinHsu/truewatch-lab-first-mile/releases/tag/v0.2.0)** (TF closed loop + N3 email),
-**[v0.3.0](https://github.com/BinHsu/truewatch-lab-first-mile/releases/tag/v0.3.0)** (OWL + Tobylike MCP).
+**[v0.3.0](https://github.com/BinHsu/truewatch-lab-first-mile/releases/tag/v0.3.0)** (OWL + Tobylike MCP),
+**v0.4.0** (course chapters 1-5 and their checks).
 
 **Status and next action live only in [`docs/handoff/CURRENT.md`](docs/handoff/CURRENT.md)** — not here.
 
 ---
 
-## What you need
+## Course: chapters 1-5
 
-- Git + **Docker** (or Colima) — preferred; keeps the host pip-clean ([ADR-0002](docs/ADR/0002-release-tags-and-emit-mode.md))
-- A TrueWatch workspace (lab uses site **id1** patterns in runbooks)
-- Copy `.env.example` → `.env` (never commit `.env`)
+This lab is **chapters 1-5** of a self-paced course for new colleagues, customers and anyone curious.
+The course continues in the middle-mile lab, **[BinHsu/truewatch-lab-flowports](https://github.com/BinHsu/truewatch-lab-flowports)**.
+A chapter is one self-paced unit; if you follow the course as a new hire, take one per working day.
+Everything uses public documentation: you bring **your own** TrueWatch workspace, API key and DataWay
+token, and this lab only organises the steps.
+
+| Chapter | Tag | Goal | Checks | Day page (middle-mile) |
+|---|---|---|---|---|
+| 1 | [v0.0.1](https://github.com/BinHsu/truewatch-lab-first-mile/releases/tag/v0.0.1) | DataWay: write one metric (and a log) over HTTP straight to your workspace and find it again | `check-credentials`, `check-clean`, `load-ramp` (`EMIT_MODE=dataway`), `verify-empty` | [Day 1](https://github.com/BinHsu/truewatch-lab-flowports/blob/main/docs/days/day01.md) |
+| 2 | [v0.0.2](https://github.com/BinHsu/truewatch-lab-first-mile/releases/tag/v0.0.2) | DataKit in front: the same line protocol through a local DataKit, which forwards | `check-clean`, `load-ramp` (`EMIT_MODE=datakit`), `verify-empty` | [Day 2](https://github.com/BinHsu/truewatch-lab-flowports/blob/main/docs/days/day02.md) |
+| 3 | [v0.0.3](https://github.com/BinHsu/truewatch-lab-first-mile/releases/tag/v0.0.3) | A DDTrace span and a DogStatsD metric through DataKit | `check-clean`, `verify-empty`; find the span in APM by hand | [Day 3](https://github.com/BinHsu/truewatch-lab-flowports/blob/main/docs/days/day03.md) |
+| 4 | [v0.0.4](https://github.com/BinHsu/truewatch-lab-first-mile/releases/tag/v0.0.4), [v0.1.0](https://github.com/BinHsu/truewatch-lab-first-mile/releases/tag/v0.1.0), [v0.1.1](https://github.com/BinHsu/truewatch-lab-first-mile/releases/tag/v0.1.1) | OpenTelemetry (OTLP metric + span) through DataKit; test what you send | `check-clean`, `scripts/run-emit-payload-tests.sh` (no skips), `verify-empty` | [Day 4](https://github.com/BinHsu/truewatch-lab-flowports/blob/main/docs/days/day04.md) |
+| 5 | [v0.2.0](https://github.com/BinHsu/truewatch-lab-first-mile/releases/tag/v0.2.0), [v0.3.0](https://github.com/BinHsu/truewatch-lab-first-mile/releases/tag/v0.3.0) | Monitor, alert policy, email and dashboard as Terraform; then read-only queries over MCP | `check-clean`; fault inject fires one event; `terraform destroy` then `verify-empty` | [Day 5](https://github.com/BinHsu/truewatch-lab-flowports/blob/main/docs/days/day05.md) |
+
+A tag shows the lab as it was when that chapter shipped. The check scripts arrived in v0.4.0: run
+them from `main` whichever chapter you are on.
+
+### What you need and where to find it
+
+| Item | `.env` variable | Where in the console | Public doc |
+|---|---|---|---|
+| A TrueWatch workspace and its **site** | — (the site picks every host below) | Manage → Workspace Settings → Basic Information → Site | [Workspace settings](https://docs.truewatch.com/management/settings/) |
+| **API Key** (the Secret, not the Key ID; not a Client Token) | `TRUEWATCH_API_KEY`, same value in `OWL_TOKEN` and `OWL_API_KEY` | Management → API Key Management → Create Key | [API Key management](https://docs.truewatch.com/management/api-key/) |
+| **OpenAPI host** for your site | `TRUEWATCH_END_POINT` (optional; derived from `DATAWAY_URL` when empty) | — | [Open API: hosts per site](https://docs.truewatch.com/open-api/) |
+| **DataWay token** (workspace token) | `TRUEWATCH_WORKSPACE_TOKEN` (and inside `DK_DATAWAY`) | Manage → Workspace Settings → Token | [Workspace settings](https://docs.truewatch.com/management/settings/) |
+| **DataWay URL** | `DATAWAY_URL`, `DK_DATAWAY` | Integrations → DataKit (the install command contains it) | [Getting started](https://docs.truewatch.com/getting-started/), [DataKit install](https://docs.truewatch.com/datakit/datakit-install/) |
+| **owl CLI** | — (on `PATH`) | — | [Install owl](https://docs.truewatch.com/owl/install-owl/) |
+| Git + **Docker** (or Colima) | — | — | keeps the host pip-clean ([ADR-0002](docs/ADR/0002-release-tags-and-emit-mode.md)) |
+
+Step by step, with the gotchas: [`docs/runbooks/owl-cli-credentials.md`](docs/runbooks/owl-cli-credentials.md)
+(OWL API key ≠ Workspace Token ≠ RUM Client Token ≠ member `acnt_…`).
 
 ```bash
 git clone https://github.com/BinHsu/truewatch-lab-first-mile.git
 cd truewatch-lab-first-mile
 git config core.hooksPath .githooks
-cp .env.example .env   # then fill credentials — see runbook below
+cp .env.example .env   # then fill your own credentials (never commit .env)
+bash scripts/check/check-credentials.sh
 ```
 
-Credentials: [`docs/runbooks/owl-cli-credentials.md`](docs/runbooks/owl-cli-credentials.md)  
-(OWL API key ≠ Workspace Token ≠ RUM Client Token ≠ member `acnt_…`.)
+`check-credentials` passes when owl is installed, your API key is accepted (it prints the
+**workspace name** only, never a key, token or id), and your DataWay token belongs to that same
+workspace. A missing or wrong item fails with the `.env` field named.
 
-**First emit minimum:** uncomment `TRUEWATCH_WORKSPACE_TOKEN` + `DATAWAY_URL` in `.env`
-(credentials §5). OWL / MCP / `LAB_ALERT_*` are optional until you need them.
+### The four checks
+
+Same form as the middle-mile lab: one `PASS …` / `FAIL …` line per item, then
+`RESULT PASS <check>` or `RESULT FAIL <check> (<n> failing checks)`; exit 0 only on `RESULT PASS`.
+
+| Script | When | What passes |
+|---|---|---|
+| `scripts/check/check-credentials.sh` | Chapter 1, before any emit | owl present; API key accepted; DataWay token from the same workspace |
+| `scripts/check/check-clean.sh` | Before a chapter | Docker answers; no container, volume, network or image of this lab's Compose project is left |
+| `scripts/check/load-ramp.sh [counts…]` | After the chapter's emit works | For each step (default `5 50`, at most 50 each), points sent = points found in your workspace under that step's `run=` marker |
+| `scripts/check/verify-empty.sh` | After teardown | Same inventory as `check-clean`, all empty |
+
+Teardown before `verify-empty` (`--rmi all` also removes the pinned DataKit image, which other
+projects of yours may share):
+
+```bash
+docker compose --profile datakit down --volumes --rmi all
+bash scripts/check/verify-empty.sh
+```
+
+**First emit minimum:** `TRUEWATCH_WORKSPACE_TOKEN` + `DATAWAY_URL` in `.env`
+(credentials §5). OWL / MCP / `LAB_ALERT_*` are optional until you need them; `load-ramp` needs the
+API key because it reads the rows back.
 
 ---
 
