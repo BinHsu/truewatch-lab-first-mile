@@ -77,7 +77,7 @@ The rows below describe the scaffold as shipped. **Replace them as you replace t
 | `docs/design/acceptance-criteria.md` | How to write acceptance criteria an agent can actually run: the Group A / Group B split, and how a Group B step is made auditable by a Group A command. | Anyone defining a milestone, phase or exit gate |
 | `docs/design/monitor-dashboard-as-code.md` | Accepted design retained for CLI apply contract + v0.2/v0.3 split (ADR-0004). | Understanding TF vs CLI closed-loop history |
 | `docs/design/mcp-dual-verify.md` | Accepted N4 / v0.3.0 design: CLI + OWL + Tobylike MCP dual verify; non-goals. | Replay MCP showcase intent; not live status |
-| `docs/runbooks/monitor-dashboard-tf.md` | How to `terraform init/plan/apply` lab closed-loop; local state; import notes. | Anyone applying v0.2.0 TF |
+| `docs/runbooks/monitor-dashboard-tf.md` | How to `terraform init/plan/apply` lab closed-loop; local state; import notes; chapter 5 generated-metrics step (API, not Terraform). | Anyone applying v0.2.0 TF |
 | `docs/ADR/0004-tf-json-closed-loop.md` | Accepted: v0.2.0 TF+JSON+local state; v0.3.0 OWL+Tobylike MCP; Dashboard B; notify N3. | Before closed-loop or MCP dual-client work |
 | `terraform/` | v0.2.0 TrueWatch TF root (notify → alert policy → dashboard; monitor gated). | Anyone applying lab IaC |
 | `terraform/versions.tf` | Terraform + TrueWatch provider; local state by default. | TF apply |
@@ -119,12 +119,14 @@ The rows below describe the scaffold as shipped. **Replace them as you replace t
 | `scripts/cleanup-scanner.py` | Secret-residue scan: staged/tracked sensitive files and credential patterns. Gitignored local `.env` is allowed (approved lab path). Exit 1 on findings. Pure stdlib. | CI; the pre-commit hook; anyone ending a session |
 | `scripts/safe-exec.sh` | Wraps a destructive command in preview → confirm → log → execute, so destruction is never the silent default. | Anyone aliasing a dangerous command |
 | `scripts/security-benchmark.py` | Security asserted as a benchmark rather than a review item. **Ships with three unimplemented benchmarks that report `NOT-IMPLEMENTED` and are never counted as passes.** `--require-implemented` turns it into a gate once wired. | CI; whoever specialises the benchmarks per stack |
+| `scripts/gm.py` | Chapter 5 generated metrics over the Open API (provider 0.1.1 has no resource for it): add/get/delete/list the rule and its monitor, `count` for the check. | Course readers, `gm-count.sh` |
 | `scripts/tf-with-env.sh` | Sources `.env`, sets `TF_VAR_lab_alert_email` + `TRUEWATCH_ACCESS_TOKEN`, runs `terraform` in `terraform/`. | Forkers / anyone planning or applying v0.2.0 TF |
 | `scripts/check/lib.sh` | Shared helpers for the four checks: `PASS`/`FAIL`/`RESULT` lines, `.env` loading, Compose-project inventory. | The scripts below |
 | `scripts/check/check-credentials.sh` | Chapter 1: owl present, API key accepted (workspace name only), DataWay token from the same workspace. | Course readers before the first emit |
 | `scripts/check/check-clean.sh` | Before a chapter: no container/volume/network/image of this Compose project. | Course readers |
 | `scripts/check/load-ramp.sh` | Emit `--count N` steps (max 50) tagged `run=`, reconcile sent = found via owl DQL. | Course readers after an emit works |
 | `scripts/check/verify-empty.sh` | After teardown: same inventory as check-clean, all empty. | Course readers |
+| `scripts/check/gm-count.sh` | Chapter 5 generated metrics: metric total over a closed window = the rule's DQL as a log count; FAILs on non-lowercase metric/field names; `--self-test` offline. | Course readers after the rule has run 10 minutes |
 | `scripts/emit.py` | Unified emitter: prefer `EMIT_MODE`; optional `--mode`; `--count` / `--interval` (default 5s). | Anyone emitting lab telemetry |
 | `scripts/lab_path_values.py` | Lab contract: default metric values per path (1/2/3/4); identity remains `path` tag. | `emit_*.py`; docs; dashboard demo |
 | `scripts/emit-dashboard-demo.sh` | Four-path emit with time stagger; uses `lab_path_values` defaults. | Dashboard / Metric Analysis multi-series |

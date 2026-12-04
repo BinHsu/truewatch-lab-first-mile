@@ -28,7 +28,7 @@ token, and this lab only organises the steps.
 | 2 | [v0.0.2](https://github.com/BinHsu/truewatch-lab-first-mile/releases/tag/v0.0.2) | DataKit in front: the same line protocol through a local DataKit, which forwards | `check-clean`, `load-ramp` (`EMIT_MODE=datakit`), `verify-empty` | [Day 2](https://github.com/BinHsu/truewatch-lab-flowports/blob/main/docs/days/day02.md) |
 | 3 | [v0.0.3](https://github.com/BinHsu/truewatch-lab-first-mile/releases/tag/v0.0.3) | A DDTrace span and a DogStatsD metric through DataKit | `check-clean`, `verify-empty`; find the span in APM by hand | [Day 3](https://github.com/BinHsu/truewatch-lab-flowports/blob/main/docs/days/day03.md) |
 | 4 | [v0.0.4](https://github.com/BinHsu/truewatch-lab-first-mile/releases/tag/v0.0.4), [v0.1.0](https://github.com/BinHsu/truewatch-lab-first-mile/releases/tag/v0.1.0), [v0.1.1](https://github.com/BinHsu/truewatch-lab-first-mile/releases/tag/v0.1.1) | OpenTelemetry (OTLP metric + span) through DataKit; test what you send | `check-clean`, `scripts/run-emit-payload-tests.sh` (no skips), `verify-empty` | [Day 4](https://github.com/BinHsu/truewatch-lab-flowports/blob/main/docs/days/day04.md) |
-| 5 | [v0.2.0](https://github.com/BinHsu/truewatch-lab-first-mile/releases/tag/v0.2.0), [v0.3.0](https://github.com/BinHsu/truewatch-lab-first-mile/releases/tag/v0.3.0) | Monitor, alert policy, email and dashboard as Terraform; then read-only queries over MCP | `check-clean`; fault inject fires one event; `terraform destroy` then `verify-empty` | [Day 5](https://github.com/BinHsu/truewatch-lab-flowports/blob/main/docs/days/day05.md) |
+| 5 | [v0.2.0](https://github.com/BinHsu/truewatch-lab-first-mile/releases/tag/v0.2.0), [v0.3.0](https://github.com/BinHsu/truewatch-lab-first-mile/releases/tag/v0.3.0) | Monitor, alert policy, email and dashboard as Terraform; then read-only queries over MCP; then a generated metric (log count -> metric -> monitor, [runbook](docs/runbooks/monitor-dashboard-tf.md#generated-metrics-log---metric---monitor-chapter-5-last-step)) | `check-clean`; fault inject fires one event; `gm-count` (metric total = log count); `terraform destroy`, `gm.py delete`, then `verify-empty` | [Day 5](https://github.com/BinHsu/truewatch-lab-flowports/blob/main/docs/days/day05.md) |
 
 A tag shows the lab as it was when that chapter shipped. The check scripts arrived in v0.4.0: run
 them from `main` whichever chapter you are on.
@@ -71,6 +71,7 @@ Same form as the middle-mile lab: one `PASS …` / `FAIL …` line per item, the
 | `scripts/check/check-clean.sh` | Before a chapter | Docker answers; no container, volume, network or image of this lab's Compose project is left |
 | `scripts/check/load-ramp.sh [counts…]` | After the chapter's emit works | For each step (default `5 50`, at most 50 each), points sent = points found in your workspace under that step's `run=` marker |
 | `scripts/check/verify-empty.sh` | After teardown | Same inventory as `check-clean`, all empty |
+| `scripts/check/gm-count.sh <rule_uuid> [minutes]` | Chapter 5, 10 minutes after the generated-metric rule | Metric total over a closed window = the rule's own DQL as a log count; metric and field names lowercase + underscore. `--self-test` runs offline |
 
 Teardown before `verify-empty` (`--rmi all` also removes the pinned DataKit image, which other
 projects of yours may share):

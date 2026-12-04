@@ -108,3 +108,61 @@ terraform import 'truewatch_monitor.lab["otel"]' <rul_uuid>
 |---|---|
 | `json/dashboard.json` | Dashboard B template (`template_info`) |
 | `json/monitor.checker.json` | DQL reference per path; live checkers are in `monitor.tf` |
+
+## Generated metrics: log -> metric -> monitor (chapter 5, last step)
+
+A log count kept as a metric outlives the logs only if the metric's retention is longer, and it is
+cheap to chart and alert on. Here you turn the lab's own logs into a metric, put a monitor on the
+metric, and prove the metric holds exactly what the logs say.
+
+**Why not Terraform here:** the pinned provider (`TrueWatchTech/truewatch` 0.1.1, the latest
+release) has no resource for generated-metric rules, and `truewatch_monitor` has no `delaySeconds`.
+So this step uses the Open API through [`scripts/gm.py`](../../scripts/gm.py) (standard library,
+reads `.env` like the other checks, prints a `traceId` for every call, never the key).
+
+### Rules (lab-measured on id1, 2026-12-04)
+
+| Rule | What happens otherwise |
+|---|---|
+| Metric (measurement) and field names: **lowercase letters, digits, underscore** (`^[a-z0-9_]+$`). A dotted source name is split: `shop.checkout.orders` -> measurement `shop`, field `checkout_orders`. Do not create new mixed-case names such as `Replication_Lag_Seconds`. | A dot is refused (`ft.InvalidMetricsName`). Upper case is accepted by the platform but breaks our naming standard; `gm.py` and `gm-count.sh` refuse it. |
+| **Tags keep the source's own names**: `BY <field> AS <tag>` puts the alias on the metric as the tag key, dots and case included. | — (a `BY` value that is missing becomes the literal tag value `<nil>`) |
+| A rule name already used | HTTP 200 with `code=409` and nothing saved: check `code`, not `success` (`gm.py` does). |
+| Rule `delaySeconds 60` (default here) writes each minute about 60 s late, so the **monitor needs `delaySeconds 120`** | `0` misses the newest minute on every run; `60` races the write and is complete only sometimes. |
+| Monitor type `simpleCheck` or `loggingCheck` on an `M::` query | No difference measured; this lab uses `simpleCheck` like the four fault monitors. |
+| **Retention:** the metric keeps the workspace's *metric* retention, not the log retention, and **nothing is backfilled**: data starts when the rule is created. | Charts over earlier windows are empty; that is not a fault. |
+
+### Steps
+
+1. Emit lab logs for the next quarter of an hour, in a second terminal (one log and one metric per
+   shot, every 5 s):
+   ```bash
+   EMIT_MODE=dataway python3 scripts/emit.py --count 180 --interval 5 --also-log
+   ```
+   `emit.py` passes `--also-log` through to the DataWay emitter (dataway mode only).
+2. Create the rule (default: `L::truewatch_lab_first_mile` counted per minute `BY path AS lab_path`,
+   into `M::tw_mile_logs` field `log_count`). Note the `rul_…` it prints:
+   ```bash
+   python3 scripts/gm.py add-rule
+   ```
+3. Create the monitor on the metric (5-minute sum, `delaySeconds 120`). At 12 logs a minute a 5-minute
+   window holds about 60, so `--threshold 30` fires while you emit and recovers after you stop:
+   ```bash
+   python3 scripts/gm.py add-monitor --threshold 30
+   ```
+   To get mail, attach the Terraform loop's alert policy to this monitor in the console.
+4. Wait 10 minutes, then check the metric against the logs over a closed window:
+   ```bash
+   bash scripts/check/gm-count.sh rul_<rule uuid> 5
+   ```
+   PASS means `sum(log_count)` over five whole minutes equals the same DQL run as a log count over the
+   same five minutes. The window ends at least `delaySeconds + 120` s ago and must start after the rule
+   was created. `bash scripts/check/gm-count.sh --self-test` shows the check failing on a planted
+   mismatch and on bad names, without touching your workspace.
+5. In the console, Metrics -> `tw_mile_logs`: the tag key is `lab_path`; Events: the monitor fired.
+6. Clean up (each prints the `get` result afterwards, which must be not found):
+   ```bash
+   python3 scripts/gm.py list
+   python3 scripts/gm.py delete monitor rul_<monitor uuid>
+   python3 scripts/gm.py delete rule rul_<rule uuid>
+   ```
+   Deleting the rule stops new points; points already written stay until retention removes them.
