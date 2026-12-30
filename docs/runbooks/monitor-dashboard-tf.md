@@ -94,6 +94,7 @@ if needed, re-export into `json/dashboard.json`, then `apply` again.
 
 For a workspace where `tf-with-env.sh plan` is refused (401 or 403), such as a Free Plan workspace whose personal key the
 Open API does not take. You build one of the four monitors, which is enough to see the loop.
+The menu names are not yet proven on the Free Plan. If the free account or something on it does not work, ask us: open an [issue](https://github.com/BinHsu/truewatch-lab-first-mile/issues) or tell your TrueWatch contact what you tried and what you saw (never a key or token).
 
 1. **Monitor** ([docs](https://docs.truewatch.com/monitoring/monitor/threshold-detection/)): a new threshold monitor named
    `[lab-first-mile] Fault ping (>=900) dataway`. Query, in DQL mode:

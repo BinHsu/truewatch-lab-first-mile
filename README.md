@@ -38,7 +38,7 @@ in every chapter: the check scripts arrived in v0.4.0 and do not exist in the ea
 
 | Item | `.env` variable | Where in the console | Public doc |
 |---|---|---|---|
-| A **TrueWatch workspace**. The free one is enough to start: sign up at [auth.truewatch.com/businessRegister](https://auth.truewatch.com/businessRegister) and activate a **Free Plan** workspace ([steps and limits](https://docs.truewatch.com/plans/trail/)). A Commercial Plan workspace works too and has fewer limits. You need the role Owner or Administrator in it | — (its **site** picks every host below) | Manage → Workspace Settings → Basic Information → Site | [Workspace settings](https://docs.truewatch.com/management/settings/) |
+| A **TrueWatch workspace**, you as Owner or Administrator. The free one is enough to start: [sign up](https://auth.truewatch.com/businessRegister). A Commercial Plan workspace works too and has fewer limits. If the free account or something on it does not work, ask us: open an [issue](https://github.com/BinHsu/truewatch-lab-first-mile/issues) or tell your TrueWatch contact what you tried and what you saw (never a key or token). | — (its **site** picks every host below) | Manage → Workspace Settings → Basic Information → Site | [Workspace settings](https://docs.truewatch.com/management/settings/) |
 | **API key.** Free Plan: your **personal API key**. Commercial Plan: a workspace API key with the role Administrator (the Secret, not the Key ID; not a Client Token) | `TRUEWATCH_API_KEY`, same value in `OWL_TOKEN` and `OWL_API_KEY` | Free: your avatar (top right) → Personal API Key. Commercial: Management → API Key Management → Create Key | [owl and the Free Plan](https://docs.truewatch.com/owl/), [API Key management](https://docs.truewatch.com/management/api-key/) |
 | **OpenAPI host** for your site | `TRUEWATCH_END_POINT` (optional; derived from `DATAWAY_URL` when empty) | — | [Open API: hosts per site](https://docs.truewatch.com/open-api/) |
 | **DataWay token** (the workspace **default** token, starts with `tkn_`) | `TRUEWATCH_WORKSPACE_TOKEN` (and inside `DK_DATAWAY`) | Manage → Workspace Settings → Token → Manage Token / View Token | [Workspace token](https://docs.truewatch.com/management/token/) |
@@ -80,6 +80,8 @@ and the number you should see in the console (Shortcut → Query Tools, `Alt+Q` 
 | 5 | Terraform, `gm.py` and MCP need a key that the Open API accepts. Try `bash scripts/tf-with-env.sh plan` with your personal key. If it answers 401 or 403, build the same objects in the console: [chapter 5 by hand](docs/runbooks/monitor-dashboard-tf.md#chapter-5-by-hand-no-api-key-for-terraform) |
 | 6-12, 14-17, 19, 20 | no workspace needed |
 | 13, 18 | the DataWay token is enough to send; the monitor of chapter 18 as in chapter 5 |
+
+**Not yet proven on the Free Plan:** whether the Open API takes the personal key, and the exact menu names. The by-hand way stands beside each step. If the free account or something on it does not work, ask us: open an [issue](https://github.com/BinHsu/truewatch-lab-first-mile/issues) or tell your TrueWatch contact what you tried and what you saw (never a key or token).
 
 The Free Plan keeps data for 7 days and stops taking data when a daily quota is used up (1 million logs, 8,000 traces,
 3,000 time series: [table](https://docs.truewatch.com/plans/trail/)). Look at a chapter's data in the same week. Upgrading to
