@@ -1,6 +1,17 @@
 # Changelog
 
-## v0.4.0 — unreleased (course chapters 1-5 and their checks)
+## v0.4.1 — 2026-12-31 (chapter commands, generated metric)
+
+- README: "Chapter by chapter: the commands", the whole path of chapters 1-5 in order, with the teardown
+- Prerequisites corrected: a Commercial Plan workspace (the Free Plan hides API Key Management), an
+  Administrator API key, the workspace default token, Python 3, WSL 2 on Windows
+- `.env.example`: the lines chapter 1 needs come first, `DK_DATAWAY` among them (every `docker compose`
+  command stops without it, the teardown included)
+- Chapter 4: remove the payload-test image before `verify-empty`
+- Chapter 5, last step: a generated metric (log count -> metric -> monitor) with `scripts/gm.py` and
+  `scripts/check/gm-count.sh`
+
+## v0.4.0 — 2026-12-01 (course chapters 1-5 and their checks)
 
 The lab becomes chapters 1-5 of a self-paced course; the middle-mile lab
 ([BinHsu/truewatch-lab-flowports](https://github.com/BinHsu/truewatch-lab-flowports)) continues it.

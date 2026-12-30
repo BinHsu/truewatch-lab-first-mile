@@ -15,9 +15,11 @@ commits, or this file.
 | RUM Public DataWay only | RUM **Client Token** | **Management → Client Tokens** ([docs](https://docs.truewatch.com/management/client-token/)) | hex-like; **cannot** call Open API / OWL |
 | N3 mailGroup `to` | **Workspace member UUID** | **Management → Members**, or `owl.member.list` | `acnt_…` — **not** a token; bare external email does not resolve |
 
-**Cold start (emit only):** do **§5** first — uncomment `TRUEWATCH_WORKSPACE_TOKEN` +
-`DATAWAY_URL` in `.env`. OWL (§3–4, §6), MCP, and `LAB_ALERT_*` are **not** required for
-DataWay ingest.
+**Following the course?** Do §2 to §6 in order: chapter 1's `check-credentials` needs the API key and owl.
+
+**Cold start (emit only):** do **§5** first: `TRUEWATCH_WORKSPACE_TOKEN` + `DATAWAY_URL` in `.env`, and
+`DK_DATAWAY` for anything run through `docker compose`. OWL (§3–4, §6), MCP, and `LAB_ALERT_*` are **not**
+required for DataWay ingest.
 
 **Gotcha `[VERIFIED]` 2026-08-04:** creating `lab-first-mile-owl` under **Client Tokens** produced a RUM Client Token. DataWay ingest still worked (Workspace Token). `owl exec` / Open API returned `401 ft.InvalidAPIKey`. OWL needs an **API Key Secret**, not a Client Token.
 
@@ -95,7 +97,8 @@ OWL_INSTALL_BASE_URL=https://static.truewatch.com/owl
 
 ## 3. Create the Open API Key (for OWL)
 
-Requires Administrator or Owner. Official path:
+Requires Administrator or Owner, and a workspace on the Commercial Plan: the Free Plan hides this
+menu ([docs](https://docs.truewatch.com/management/api-key/), read 2026-12-31). Official path:
 [API Keys Management](https://docs.truewatch.com/management/api-key/).
 
 1. Console → left nav **Management → API Key Management**  
@@ -103,7 +106,8 @@ Requires Administrator or Owner. Official path:
 2. Upper right → **Create Key**.
 3. Suggested fields:
    - **Name:** `lab-first-mile-owl-openapi`
-   - **Role:** read-capable workspace role (widen later for monitor/dashboard writes)
+   - **Role:** Administrator. `check-credentials` compares your DataWay token with the workspace's own, so the
+     key must be able to read it, and chapter 5 writes monitors and a dashboard with the same key
    - **Note:** `truewatch-lab-first-mile OWL CLI / Open API`
 4. Confirm / save.
 5. Open key details → copy **Key (Secret)** only (not Key ID).
@@ -170,7 +174,8 @@ Docs: [Workspace Settings / Token](https://docs.truewatch.com/management/setting
 
 ### Step W2 — copy Workspace Token
 
-1. In **Basic Information**, find **Token**  
+1. In **Basic Information**, find **Token**, open **Manage Token** (or **View Token**) and take the workspace
+   **default** token, not a team token ([Workspace Token](https://docs.truewatch.com/management/token/))  
    (docs: “authentication key for data reporting”; **Owner or Administrator** can view — see [Workspace Settings](https://docs.truewatch.com/management/settings/)).
 2. Click the **copy** control next to Token (or reveal, then copy).
 3. Expect a value that often starts with `tkn_` (DataKit Token in product FAQ).

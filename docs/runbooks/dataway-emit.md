@@ -14,7 +14,7 @@ DataWay write API. Companion to
 1. Local `.env` filled per credentials runbook §5:
    - `TRUEWATCH_WORKSPACE_TOKEN` (usually `tkn_…`)
    - `DATAWAY_URL` (this lab: `https://id1-openway.truewatch.com`)
-   - optional: `DK_DATAWAY` (same host + `?token=…`)
+   - `DK_DATAWAY` (same host + `?token=…`): needed as soon as you use `docker compose`, even without DataKit
 2. Python 3 on `PATH` (stdlib only; no pip install).
 3. Network can reach the DataWay host over HTTPS.
 

@@ -8,9 +8,8 @@
 > do the thing. Then update with the result. A post-hoc-only handoff is worthless precisely when it
 > is needed. See `AGENTS.md` §4.
 
-**Last updated:** 2026-12-01 — **v0.4.0 is built locally (not pushed, not tagged).** Last
-published release is **v0.3.0** (https://github.com/BinHsu/truewatch-lab-first-mile/releases/tag/v0.3.0,
-tag commit `3d6c4d0`).
+**Last updated:** 2026-12-31 — **v0.4.0 is published** (tag commit `037c944`); **v0.4.1** follows it: the
+commands of every chapter in one place, corrected prerequisites, and the generated-metric step of chapter 5.
 
 v0.4.0 turns the lab into chapters 1-5 of a self-paced course (README "Course"): a credentials
 check for chapter 1, and the three standard checks (`check-clean`, `load-ramp`, `verify-empty`)
@@ -71,22 +70,15 @@ v0.3.0 pushed + tagged. Live TF UUIDs from v0.2.0 (may drift if replaced):
 
 ## 7. Current blockers, in priority order
 
-None for the code. `load-ramp` reconciliation has not yet run against a live workspace (see §9).
+None.
 
 ## 8. AWAITING DECISION — owner only
 
-- Push `main` and cut tag `v0.4.0`.
+Nothing open.
 
 ## 9. Exact next safe action
 
-With working credentials in `.env`:
-
-```bash
-bash scripts/check/check-credentials.sh   # expect RESULT PASS and your workspace name
-bash scripts/check/load-ramp.sh 5 50      # expect sent = found for both steps
-```
-
-Then push and tag `v0.4.0` once the owner approves.
+Follow the README, "Chapter by chapter: the commands", from chapter 1.
 
 ## 10. Things that will bite you
 

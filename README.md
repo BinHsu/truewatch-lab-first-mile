@@ -8,7 +8,8 @@ Checkpoint tags: **[v0.1.0](https://github.com/BinHsu/truewatch-lab-first-mile/r
 **[v0.1.1](https://github.com/BinHsu/truewatch-lab-first-mile/releases/tag/v0.1.1)** (forker docs),
 **[v0.2.0](https://github.com/BinHsu/truewatch-lab-first-mile/releases/tag/v0.2.0)** (TF closed loop + N3 email),
 **[v0.3.0](https://github.com/BinHsu/truewatch-lab-first-mile/releases/tag/v0.3.0)** (OWL + Tobylike MCP),
-**v0.4.0** (course chapters 1-5 and their checks).
+**[v0.4.0](https://github.com/BinHsu/truewatch-lab-first-mile/tree/v0.4.0)** (course chapters 1-5 and their checks),
+**[v0.4.1](https://github.com/BinHsu/truewatch-lab-first-mile/tree/v0.4.1)** (chapter commands, generated metric).
 
 **Status and next action live only in [`docs/handoff/CURRENT.md`](docs/handoff/CURRENT.md)** — not here.
 
@@ -30,20 +31,21 @@ token, and this lab only organises the steps.
 | 4 | [v0.0.4](https://github.com/BinHsu/truewatch-lab-first-mile/releases/tag/v0.0.4), [v0.1.0](https://github.com/BinHsu/truewatch-lab-first-mile/releases/tag/v0.1.0), [v0.1.1](https://github.com/BinHsu/truewatch-lab-first-mile/releases/tag/v0.1.1) | OpenTelemetry (OTLP metric + span) through DataKit; test what you send | `check-clean`, `scripts/run-emit-payload-tests.sh` (no skips), `verify-empty` | [Day 4](https://github.com/BinHsu/truewatch-lab-flowports/blob/main/docs/days/day04.md) |
 | 5 | [v0.2.0](https://github.com/BinHsu/truewatch-lab-first-mile/releases/tag/v0.2.0), [v0.3.0](https://github.com/BinHsu/truewatch-lab-first-mile/releases/tag/v0.3.0) | Monitor, alert policy, email and dashboard as Terraform; then read-only queries over MCP; then a generated metric (log count -> metric -> monitor, [runbook](docs/runbooks/monitor-dashboard-tf.md#generated-metrics-log---metric---monitor-chapter-5-last-step)) | `check-clean`; fault inject fires one event; `gm-count` (metric total = log count); `terraform destroy`, `gm.py delete`, then `verify-empty` | [Day 5](https://github.com/BinHsu/truewatch-lab-flowports/blob/main/docs/days/day05.md) |
 
-A tag shows the lab as it was when that chapter shipped. The check scripts arrived in v0.4.0: run
-them from `main` whichever chapter you are on.
+A tag shows the lab as it was when that chapter shipped; it is there to look back at. **Work on `main`**
+in every chapter: the check scripts arrived in v0.4.0 and do not exist in the earlier tags.
 
 ### What you need and where to find it
 
 | Item | `.env` variable | Where in the console | Public doc |
 |---|---|---|---|
-| A TrueWatch workspace and its **site** | — (the site picks every host below) | Manage → Workspace Settings → Basic Information → Site | [Workspace settings](https://docs.truewatch.com/management/settings/) |
-| **API Key** (the Secret, not the Key ID; not a Client Token) | `TRUEWATCH_API_KEY`, same value in `OWL_TOKEN` and `OWL_API_KEY` | Management → API Key Management → Create Key | [API Key management](https://docs.truewatch.com/management/api-key/) |
+| A TrueWatch workspace on the **Commercial Plan** (the Free Plan hides API Key Management, and without an API key the checks cannot read your data back), its **site**, and the role **Owner or Administrator** in it | — (the site picks every host below) | Manage → Workspace Settings → Basic Information → Site | [Workspace settings](https://docs.truewatch.com/management/settings/) |
+| **API Key** with the role Administrator (the Secret, not the Key ID; not a Client Token) | `TRUEWATCH_API_KEY`, same value in `OWL_TOKEN` and `OWL_API_KEY` | Management → API Key Management → Create Key | [API Key management](https://docs.truewatch.com/management/api-key/) |
 | **OpenAPI host** for your site | `TRUEWATCH_END_POINT` (optional; derived from `DATAWAY_URL` when empty) | — | [Open API: hosts per site](https://docs.truewatch.com/open-api/) |
-| **DataWay token** (workspace token) | `TRUEWATCH_WORKSPACE_TOKEN` (and inside `DK_DATAWAY`) | Manage → Workspace Settings → Token | [Workspace settings](https://docs.truewatch.com/management/settings/) |
+| **DataWay token** (the workspace **default** token; `check-credentials` rejects a team token) | `TRUEWATCH_WORKSPACE_TOKEN` (and inside `DK_DATAWAY`) | Manage → Workspace Settings → Token → Manage Token / View Token | [Workspace token](https://docs.truewatch.com/management/token/) |
 | **DataWay URL** | `DATAWAY_URL`, `DK_DATAWAY` | Integrations → DataKit (the install command contains it) | [Getting started](https://docs.truewatch.com/getting-started/), [DataKit install](https://docs.truewatch.com/datakit/datakit-install/) |
 | **owl CLI** | — (on `PATH`) | — | [Install owl](https://docs.truewatch.com/owl/install-owl/) |
-| Git + **Docker** (or Colima) | — | — | keeps the host pip-clean ([ADR-0002](docs/ADR/0002-release-tags-and-emit-mode.md)) |
+| **git**, **Python 3**, **Docker with Compose v2** (Docker Desktop, or Colima with the `docker` and `docker-compose` packages) | — | — | On a Mac, `xcode-select --install` brings git and Python 3. On Windows, work inside WSL 2: every script is bash |
+| **Terraform** (chapter 5 only) | — | — | [Install Terraform](https://developer.hashicorp.com/terraform/install) |
 
 Step by step, with the gotchas: [`docs/runbooks/owl-cli-credentials.md`](docs/runbooks/owl-cli-credentials.md)
 (OWL API key ≠ Workspace Token ≠ RUM Client Token ≠ member `acnt_…`).
@@ -52,13 +54,97 @@ Step by step, with the gotchas: [`docs/runbooks/owl-cli-credentials.md`](docs/ru
 git clone https://github.com/BinHsu/truewatch-lab-first-mile.git
 cd truewatch-lab-first-mile
 git config core.hooksPath .githooks
-cp .env.example .env   # then fill your own credentials (never commit .env)
-bash scripts/check/check-credentials.sh
+cp .env.example .env   # then uncomment and fill the first eight lines (never commit .env)
+```
+
+Now install owl ([runbook §6](docs/runbooks/owl-cli-credentials.md#6-install-owl-cli-and-verify-forker-checklist),
+steps A to C; it reads the values you just put into `.env`), then:
+
+```bash
+bash scripts/check/check-credentials.sh   # RESULT PASS check-credentials
 ```
 
 `check-credentials` passes when owl is installed, your API key is accepted (it prints the
 **workspace name** only, never a key, token or id), and your DataWay token belongs to that same
 workspace. A missing or wrong item fails with the `.env` field named.
+
+### Chapter by chapter: the commands
+
+Run them from the repository root, in this order. A chapter is done when every check ends in `RESULT PASS`
+and you can tick the list on its day page (table above). In each new terminal first load your settings:
+
+```bash
+set -a && source .env && set +a
+```
+
+**Chapter 1, DataWay**
+
+```bash
+bash scripts/check/check-credentials.sh
+bash scripts/check/check-clean.sh
+EMIT_MODE=dataway python3 scripts/emit.py --dry-run      # read what would be sent
+EMIT_MODE=dataway python3 scripts/emit.py --also-log     # metric_post=OK, logging_post=OK
+EMIT_MODE=dataway bash scripts/check/load-ramp.sh        # sent = found, twice
+```
+
+Then find the point in the console: Metrics, measurement `truewatch_lab_first_mile`, tag `path=dataway`
+([runbook](docs/runbooks/dataway-emit.md)). Finish with the teardown below.
+
+**Chapter 2, DataKit in front** ([runbook](docs/runbooks/datakit-emit.md))
+
+```bash
+bash scripts/check/check-clean.sh
+docker compose --profile datakit up -d --wait datakit    # first time: pulls the DataKit image
+EMIT_MODE=datakit python3 scripts/emit.py
+EMIT_MODE=datakit bash scripts/check/load-ramp.sh
+```
+
+**Chapter 3, DDTrace and StatsD** ([runbook](docs/runbooks/ddtrace-emit.md))
+
+```bash
+bash scripts/check/check-clean.sh
+docker compose --profile datakit up -d --wait datakit
+docker compose build emit
+docker compose run --rm -e EMIT_MODE=ddtrace emit        # statsd_send=OK, traces_post=OK
+```
+
+Find the span in the console: APM, Traces, service `lab-emitter`, resource `lab.ddtrace.ping`.
+
+**Chapter 4, OpenTelemetry, and testing what you send** ([runbook](docs/runbooks/otel-emit.md))
+
+```bash
+bash scripts/check/check-clean.sh
+docker compose --profile datakit up -d --wait datakit
+docker compose build emit
+docker compose run --rm -e EMIT_MODE=otel emit           # metrics_post=OK, traces_post=OK
+bash scripts/run-emit-payload-tests.sh                   # OK, and no "skipped"
+docker image rm truewatch-lab-first-mile-emit:payload-test   # the test image; the teardown does not know it
+```
+
+**Chapter 5, monitor, alert and dashboard as code** ([runbook](docs/runbooks/monitor-dashboard-tf.md)).
+First put your member UUID (`acnt_…`, console: Management → Members) into `.env` as `LAB_ALERT_MEMBER_UUID`; outside
+site id1 also set `TRUEWATCH_END_POINT`.
+
+```bash
+bash scripts/check/check-clean.sh
+bash scripts/tf-with-env.sh init
+bash scripts/tf-with-env.sh plan
+bash scripts/tf-with-env.sh apply                        # answer yes
+EMIT_MODE=dataway python3 scripts/emit.py --value 900    # one critical event and one email, within a few minutes
+```
+
+Then the [generated metric](docs/runbooks/monitor-dashboard-tf.md#generated-metrics-log---metric---monitor-chapter-5-last-step),
+and remove it all: its own clean-up step, `bash scripts/tf-with-env.sh destroy`, and
+`bash scripts/tf-with-env.sh state list` prints nothing.
+
+**Teardown, at the end of every chapter**
+
+```bash
+docker compose --profile datakit down --volumes --rmi all
+bash scripts/check/verify-empty.sh                       # RESULT PASS verify-empty
+```
+
+`--rmi all` also removes the pinned DataKit image, which other projects of yours may share.
 
 ### The four checks
 
@@ -73,17 +159,8 @@ Same form as the middle-mile lab: one `PASS …` / `FAIL …` line per item, the
 | `scripts/check/verify-empty.sh` | After teardown | Same inventory as `check-clean`, all empty |
 | `scripts/check/gm-count.sh <rule_uuid> [minutes]` | Chapter 5, 10 minutes after the generated-metric rule | Metric total over a closed window = the rule's own DQL as a log count; metric and field names lowercase + underscore. `--self-test` runs offline |
 
-Teardown before `verify-empty` (`--rmi all` also removes the pinned DataKit image, which other
-projects of yours may share):
-
-```bash
-docker compose --profile datakit down --volumes --rmi all
-bash scripts/check/verify-empty.sh
-```
-
-**First emit minimum:** `TRUEWATCH_WORKSPACE_TOKEN` + `DATAWAY_URL` in `.env`
-(credentials §5). OWL / MCP / `LAB_ALERT_*` are optional until you need them; `load-ramp` needs the
-API key because it reads the rows back.
+**First emit minimum:** `TRUEWATCH_WORKSPACE_TOKEN` + `DATAWAY_URL` for host Python; any `docker compose`
+command, the teardown included, also needs `DK_DATAWAY`. `check-credentials` and `load-ramp` need the API key and owl.
 
 ---
 
