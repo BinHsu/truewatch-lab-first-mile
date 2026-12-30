@@ -3,8 +3,11 @@
 ## v0.4.1 — 2026-12-31 (chapter commands, generated metric)
 
 - README: "Chapter by chapter: the commands", the whole path of chapters 1-5 in order, with the teardown
-- Prerequisites corrected: a Commercial Plan workspace (the Free Plan hides API Key Management), an
-  Administrator API key, the workspace default token, Python 3, WSL 2 on Windows
+- A Free Plan workspace is enough to start: `check-credentials` and `load-ramp` work with a personal API key or owl's own
+  login (one point is written and read back), and with `LAB_NO_API_KEY=1` they print what to look for in the console and end
+  in `RESULT BY-HAND` (exit 3), never in `RESULT PASS`; chapter 5 has a by-hand path
+- `scripts/check/test/selftest.py`: offline test of both checks, the failing cases included
+- Prerequisites completed: which key on which plan, the workspace default token, Python 3, WSL 2 on Windows
 - `.env.example`: the lines chapter 1 needs come first, `DK_DATAWAY` among them (every `docker compose`
   command stops without it, the teardown included)
 - Chapter 4: remove the payload-test image before `verify-empty`

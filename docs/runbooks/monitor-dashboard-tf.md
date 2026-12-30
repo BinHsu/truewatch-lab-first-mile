@@ -90,6 +90,36 @@ multi-series chart has data (monitors should stay quiet). Prefer
 one path with `--value 900`, then wait for the 1m checker. Refine APM chart in console
 if needed, re-export into `json/dashboard.json`, then `apply` again.
 
+## Chapter 5 by hand (no API key for Terraform)
+
+For a workspace where `tf-with-env.sh plan` is refused (401 or 403), such as a Free Plan workspace whose personal key the
+Open API does not take. You build one of the four monitors, which is enough to see the loop.
+
+1. **Monitor** ([docs](https://docs.truewatch.com/monitoring/monitor/threshold-detection/)): a new threshold monitor named
+   `[lab-first-mile] Fault ping (>=900) dataway`. Query, in DQL mode:
+   ```
+   M::`truewatch_lab_first_mile`:(last(`ping`)) { path = 'dataway' }
+   ```
+   Check every minute over the last 5 minutes; critical when the result is `>= 900`.
+2. **Alert policy** ([docs](https://docs.truewatch.com/monitoring/alert-setting/)): a new policy that mails you on critical;
+   choose it in the monitor.
+3. **Dashboard:** a new one named `lab-first-mile` with one time series chart: measurement `truewatch_lab_first_mile`,
+   field `ping`, average, by `path`.
+4. **Fire it:** `EMIT_MODE=dataway python3 scripts/emit.py --value 900`. Expected within a few minutes: one critical event
+   and one mail.
+5. **Generated metric** ([docs](https://docs.truewatch.com/metrics/generate-metrics/)): from logs, source
+   `truewatch_lab_first_mile`, count per minute by `path`, into measurement `tw_mile_logs`, field `log_count`. Emit with
+   `--count 60 --interval 5 --also-log`, wait 5 minutes, and compare in Query Tools over the same closed 5 minutes:
+   ```
+   L::`truewatch_lab_first_mile`:(count(*))
+   M::`tw_mile_logs`:(sum(`log_count`))
+   ```
+   Both numbers must be equal.
+6. **Clean up:** delete the monitor, the policy, the dashboard and the generated-metric rule in the same places.
+
+What you miss compared with Terraform: the plan before the change, the state file, and removal with one command. Read
+`terraform/monitor.tf` next to your monitor: every field you filled in is there.
+
 ## Import (if local state was lost)
 
 ```bash

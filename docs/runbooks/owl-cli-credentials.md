@@ -97,8 +97,12 @@ OWL_INSTALL_BASE_URL=https://static.truewatch.com/owl
 
 ## 3. Create the Open API Key (for OWL)
 
-Requires Administrator or Owner, and a workspace on the Commercial Plan: the Free Plan hides this
-menu ([docs](https://docs.truewatch.com/management/api-key/), read 2026-12-31). Official path:
+**Free Plan:** this menu is hidden ([docs](https://docs.truewatch.com/management/api-key/), read 2026-12-31). Use your
+**personal API key** instead: your avatar at the top right → **Personal API Key**; owl works with it
+([docs](https://docs.truewatch.com/owl/)). Then go on with §4. Whether the Open API accepts it on the Free Plan is not
+documented; `check-credentials` finds out and falls back to a write and a read-back.
+
+**Commercial Plan:** requires Administrator or Owner. Official path:
 [API Keys Management](https://docs.truewatch.com/management/api-key/).
 
 1. Console → left nav **Management → API Key Management**  
@@ -106,8 +110,7 @@ menu ([docs](https://docs.truewatch.com/management/api-key/), read 2026-12-31). 
 2. Upper right → **Create Key**.
 3. Suggested fields:
    - **Name:** `lab-first-mile-owl-openapi`
-   - **Role:** Administrator. `check-credentials` compares your DataWay token with the workspace's own, so the
-     key must be able to read it, and chapter 5 writes monitors and a dashboard with the same key
+   - **Role:** Administrator: chapter 5 writes monitors and a dashboard with this key
    - **Note:** `truewatch-lab-first-mile OWL CLI / Open API`
 4. Confirm / save.
 5. Open key details → copy **Key (Secret)** only (not Key ID).

@@ -38,10 +38,10 @@ in every chapter: the check scripts arrived in v0.4.0 and do not exist in the ea
 
 | Item | `.env` variable | Where in the console | Public doc |
 |---|---|---|---|
-| A TrueWatch workspace on the **Commercial Plan** (the Free Plan hides API Key Management, and without an API key the checks cannot read your data back), its **site**, and the role **Owner or Administrator** in it | — (the site picks every host below) | Manage → Workspace Settings → Basic Information → Site | [Workspace settings](https://docs.truewatch.com/management/settings/) |
-| **API Key** with the role Administrator (the Secret, not the Key ID; not a Client Token) | `TRUEWATCH_API_KEY`, same value in `OWL_TOKEN` and `OWL_API_KEY` | Management → API Key Management → Create Key | [API Key management](https://docs.truewatch.com/management/api-key/) |
+| A **TrueWatch workspace**. The free one is enough to start: sign up at [auth.truewatch.com/businessRegister](https://auth.truewatch.com/businessRegister) and activate a **Free Plan** workspace ([steps and limits](https://docs.truewatch.com/plans/trail/)). A Commercial Plan workspace works too and has fewer limits. You need the role Owner or Administrator in it | — (its **site** picks every host below) | Manage → Workspace Settings → Basic Information → Site | [Workspace settings](https://docs.truewatch.com/management/settings/) |
+| **API key.** Free Plan: your **personal API key**. Commercial Plan: a workspace API key with the role Administrator (the Secret, not the Key ID; not a Client Token) | `TRUEWATCH_API_KEY`, same value in `OWL_TOKEN` and `OWL_API_KEY` | Free: your avatar (top right) → Personal API Key. Commercial: Management → API Key Management → Create Key | [owl and the Free Plan](https://docs.truewatch.com/owl/), [API Key management](https://docs.truewatch.com/management/api-key/) |
 | **OpenAPI host** for your site | `TRUEWATCH_END_POINT` (optional; derived from `DATAWAY_URL` when empty) | — | [Open API: hosts per site](https://docs.truewatch.com/open-api/) |
-| **DataWay token** (the workspace **default** token; `check-credentials` rejects a team token) | `TRUEWATCH_WORKSPACE_TOKEN` (and inside `DK_DATAWAY`) | Manage → Workspace Settings → Token → Manage Token / View Token | [Workspace token](https://docs.truewatch.com/management/token/) |
+| **DataWay token** (the workspace **default** token, starts with `tkn_`) | `TRUEWATCH_WORKSPACE_TOKEN` (and inside `DK_DATAWAY`) | Manage → Workspace Settings → Token → Manage Token / View Token | [Workspace token](https://docs.truewatch.com/management/token/) |
 | **DataWay URL** | `DATAWAY_URL`, `DK_DATAWAY` | Integrations → DataKit (the install command contains it) | [Getting started](https://docs.truewatch.com/getting-started/), [DataKit install](https://docs.truewatch.com/datakit/datakit-install/) |
 | **owl CLI** | — (on `PATH`) | — | [Install owl](https://docs.truewatch.com/owl/install-owl/) |
 | **git**, **Python 3**, **Docker with Compose v2** (Docker Desktop, or Colima with the `docker` and `docker-compose` packages) | — | — | On a Mac, `xcode-select --install` brings git and Python 3. On Windows, work inside WSL 2: every script is bash |
@@ -64,14 +64,31 @@ steps A to C; it reads the values you just put into `.env`), then:
 bash scripts/check/check-credentials.sh   # RESULT PASS check-credentials
 ```
 
-`check-credentials` passes when owl is installed, your API key is accepted (it prints the
-**workspace name** only, never a key, token or id), and your DataWay token belongs to that same
-workspace. A missing or wrong item fails with the `.env` field named.
+`check-credentials` asks the Open API whether your key and your DataWay token belong to the same workspace (it prints the
+**workspace name** only, never a key, token or id). Where the Open API does not take your key, it writes one point with the
+token and reads it back with owl: found means same workspace. A wrong item fails with the `.env` field named.
+
+**No key at all?** Set `LAB_NO_API_KEY=1` in `.env`; you do not need owl then. The checks send the points and print the query
+and the number you should see in the console (Shortcut → Query Tools, `Alt+Q` or `Option+Q`). They end in
+`RESULT BY-HAND`, never in `RESULT PASS`: the comparison is yours.
+
+### What the Free Plan covers
+
+| Chapters | On the Free Plan |
+|---|---|
+| 1-4 | everything; with the personal key the checks read back by themselves, without it by hand |
+| 5 | Terraform, `gm.py` and MCP need a key that the Open API accepts. Try `bash scripts/tf-with-env.sh plan` with your personal key. If it answers 401 or 403, build the same objects in the console: [chapter 5 by hand](docs/runbooks/monitor-dashboard-tf.md#chapter-5-by-hand-no-api-key-for-terraform) |
+| 6-12, 14-17, 19, 20 | no workspace needed |
+| 13, 18 | the DataWay token is enough to send; the monitor of chapter 18 as in chapter 5 |
+
+The Free Plan keeps data for 7 days and stops taking data when a daily quota is used up (1 million logs, 8,000 traces,
+3,000 time series: [table](https://docs.truewatch.com/plans/trail/)). Look at a chapter's data in the same week. Upgrading to
+the Commercial Plan cannot be undone, and the data of the free period is no longer accessible afterwards.
 
 ### Chapter by chapter: the commands
 
 Run them from the repository root, in this order. A chapter is done when every check ends in `RESULT PASS`
-and you can tick the list on its day page (table above). In each new terminal first load your settings:
+(or in `RESULT BY-HAND` and you saw the expected number) and you can tick the list on its day page (table above). In each new terminal first load your settings:
 
 ```bash
 set -a && source .env && set +a
@@ -153,14 +170,15 @@ Same form as the middle-mile lab: one `PASS …` / `FAIL …` line per item, the
 
 | Script | When | What passes |
 |---|---|---|
-| `scripts/check/check-credentials.sh` | Chapter 1, before any emit | owl present; API key accepted; DataWay token from the same workspace |
+| `scripts/check/check-credentials.sh` | Chapter 1, before any emit | API key and DataWay token belong to the same workspace |
 | `scripts/check/check-clean.sh` | Before a chapter | Docker answers; no container, volume, network or image of this lab's Compose project is left |
 | `scripts/check/load-ramp.sh [counts…]` | After the chapter's emit works | For each step (default `5 50`, at most 50 each), points sent = points found in your workspace under that step's `run=` marker |
 | `scripts/check/verify-empty.sh` | After teardown | Same inventory as `check-clean`, all empty |
 | `scripts/check/gm-count.sh <rule_uuid> [minutes]` | Chapter 5, 10 minutes after the generated-metric rule | Metric total over a closed window = the rule's own DQL as a log count; metric and field names lowercase + underscore. `--self-test` runs offline |
 
 **First emit minimum:** `TRUEWATCH_WORKSPACE_TOKEN` + `DATAWAY_URL` for host Python; any `docker compose`
-command, the teardown included, also needs `DK_DATAWAY`. `check-credentials` and `load-ramp` need the API key and owl.
+command, the teardown included, also needs `DK_DATAWAY`. `check-credentials` and `load-ramp` read back with owl and a key,
+or by hand with `LAB_NO_API_KEY=1`.
 
 ---
 

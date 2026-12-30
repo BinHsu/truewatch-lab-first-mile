@@ -122,6 +122,7 @@ The rows below describe the scaffold as shipped. **Replace them as you replace t
 | `scripts/gm.py` | Chapter 5 generated metrics over the Open API (provider 0.1.1 has no resource for it): add/get/delete/list the rule and its monitor, `count` for the check. | Course readers, `gm-count.sh` |
 | `scripts/tf-with-env.sh` | Sources `.env`, sets `TF_VAR_lab_alert_email` + `TRUEWATCH_ACCESS_TOKEN`, runs `terraform` in `terraform/`. | Forkers / anyone planning or applying v0.2.0 TF |
 | `scripts/check/lib.sh` | Shared helpers for the four checks: `PASS`/`FAIL`/`RESULT` lines, `.env` loading, Compose-project inventory. | The scripts below |
+| `scripts/check/test/selftest.py` | Offline self-test of `check-credentials.sh` and `load-ramp.sh`: key, owl login and by-hand paths, and the cases that must fail. | Anyone changing the checks |
 | `scripts/check/check-credentials.sh` | Chapter 1: owl present, API key accepted (workspace name only), DataWay token from the same workspace. | Course readers before the first emit |
 | `scripts/check/check-clean.sh` | Before a chapter: no container/volume/network/image of this Compose project. | Course readers |
 | `scripts/check/load-ramp.sh` | Emit `--count N` steps (max 50) tagged `run=`, reconcile sent = found via owl DQL. | Course readers after an emit works |
