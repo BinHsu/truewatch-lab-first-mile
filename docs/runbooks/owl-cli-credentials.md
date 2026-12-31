@@ -99,9 +99,8 @@ OWL_INSTALL_BASE_URL=https://static.truewatch.com/owl
 
 **Free Plan:** this menu is hidden ([docs](https://docs.truewatch.com/management/api-key/), read 2026-12-31). Use your
 **personal API key** instead: your avatar at the top right → **Personal API Key**; owl works with it
-([docs](https://docs.truewatch.com/owl/)). Then go on with §4. Whether the Open API accepts it on the Free Plan is not
-documented and not yet proven; `check-credentials` finds out and falls back to a write and a read-back, and
-`LAB_NO_API_KEY=1` is the by-hand way. If the free account or something on it does not work, ask us: open an [issue](https://github.com/BinHsu/truewatch-lab-first-mile/issues) or tell your TrueWatch contact what you tried and what you saw (never a key or token).
+([docs](https://docs.truewatch.com/owl/)). Then go on with §4. `check-credentials` tries the Open API first and falls back to a
+write and a read-back; `LAB_NO_API_KEY=1` is the by-hand way. If something on the free account does not work, please tell us: open an [issue](https://github.com/BinHsu/truewatch-lab-first-mile/issues) with what you did and what you saw (never a key or token).
 
 **Commercial Plan:** requires Administrator or Owner. Official path:
 [API Keys Management](https://docs.truewatch.com/management/api-key/).
