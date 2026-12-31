@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.4.2 — 2026-12-31 (the middle-mile lab has a new name)
+
+- The repository that continues the course is now called `truewatch-lab-middle-mile` (until today `truewatch-lab-flowports`).
+  All links here use the new name; old links are redirected by GitHub. Nothing else changed since v0.4.1.
+
 ## v0.4.1 — 2026-12-31 (chapter commands, generated metric)
 
 - README: "Chapter by chapter: the commands", the whole path of chapters 1-5 in order, with the teardown
@@ -20,7 +25,7 @@
 ## v0.4.0 — 2026-12-01 (course chapters 1-5 and their checks)
 
 The lab becomes chapters 1-5 of a self-paced course; the middle-mile lab
-([BinHsu/truewatch-lab-flowports](https://github.com/BinHsu/truewatch-lab-flowports)) continues it.
+([BinHsu/truewatch-lab-middle-mile](https://github.com/BinHsu/truewatch-lab-middle-mile)) continues it.
 Readers bring their own workspace, API key and DataWay token. Earlier tags are unchanged.
 
 - README: "Course: chapters 1-5" (tag, goal, checks, middle-mile day page per chapter); "What you

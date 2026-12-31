@@ -8,13 +8,13 @@
 > do the thing. Then update with the result. A post-hoc-only handoff is worthless precisely when it
 > is needed. See `AGENTS.md` §4.
 
-**Last updated:** 2026-12-31 — **v0.4.0 is published** (tag commit `037c944`); **v0.4.1** follows it: the
-commands of every chapter in one place, corrected prerequisites, and the generated-metric step of chapter 5.
+**Last updated:** 2026-12-31 — **v0.4.1 is published** (tag commit `0f3e563`): the
+commands of every chapter in one place, corrected prerequisites, and the generated-metric step of chapter 5. **v0.4.2** follows it: links to the middle-mile lab under its new name.
 
 v0.4.0 turns the lab into chapters 1-5 of a self-paced course (README "Course"): a credentials
 check for chapter 1, and the three standard checks (`check-clean`, `load-ramp`, `verify-empty`)
 with the same `PASS`/`FAIL`/`RESULT` form as the middle-mile lab
-([BinHsu/truewatch-lab-flowports](https://github.com/BinHsu/truewatch-lab-flowports)). The two
+([BinHsu/truewatch-lab-middle-mile](https://github.com/BinHsu/truewatch-lab-middle-mile)). The two
 repositories link to each other. Changes ship as new tags; earlier tags stay as they are.
 
 ---
