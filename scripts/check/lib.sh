@@ -85,11 +85,24 @@ try:
     data = json.loads(pathlib.Path(d["file"]["absolutePath"]).read_text()).get("data")
 except Exception as e:
     print("ERR unreadable owl output (%s)" % type(e).__name__); raise SystemExit
-total = 0
+# Two shapes, both seen live: {"items": [{"count(ping)": 5, "time": ...}]} (2026-12-31) and series with "values" rows (2026-12-01).
+# Anything else is an error, never a 0: a 0 from an unread answer looked like lost points.
+total, known = 0, False
 def walk(o):
-    global total
+    global total, known
     if isinstance(o, dict):
+        if isinstance(o.get("items"), list):
+            known = True
+            for it in o["items"]:
+                n = [v for k, v in it.items() if k.startswith("count(") and isinstance(v, (int, float))]
+                if len(n) != 1:
+                    print("ERR owl row without one count column"); raise SystemExit
+                total += n[0]
+            return
+        if isinstance(o.get("series"), list):
+            known = True
         if isinstance(o.get("values"), list):
+            known = True
             for row in o["values"]:
                 if isinstance(row, list) and len(row) > 1 and isinstance(row[-1], (int, float)):
                     total += row[-1]
@@ -98,7 +111,7 @@ def walk(o):
     elif isinstance(o, list):
         for v in o: walk(v)
 walk(data)
-print(int(total))' "$out"
+print(int(total) if known else "ERR owl answer has a shape this script does not know")' "$out"
 }
 
 # owl_reads: the read-back path works (a query for a marker nobody used answers 0)

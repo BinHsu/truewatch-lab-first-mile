@@ -109,6 +109,19 @@ EMIT_MODE=dataway bash scripts/check/load-ramp.sh        # sent = found, twice
 Then find the point in the console: Metrics, measurement `truewatch_lab_first_mile`, tag `path=dataway`
 ([runbook](docs/runbooks/dataway-emit.md)). Finish with the teardown below.
 
+**Before chapter 2, on a company laptop:** if `docker` says `certificate signed by unknown authority`, your company's network
+inspects TLS and the Docker VM does not know its certificate. Docker Desktop takes it from the Mac by itself; Colima needs
+it once per VM (put a word from your company certificate's name, as Keychain Access shows it, in place of `Gateway CA`):
+
+```bash
+security find-certificate -a -p -c "Gateway CA" /Library/Keychains/System.keychain \
+  | colima ssh -- sudo tee /usr/local/share/ca-certificates/company-ca.crt >/dev/null
+colima ssh -- sudo update-ca-certificates && colima ssh -- sudo systemctl restart docker
+```
+
+If names do not resolve inside the VM (`lookup ... i/o timeout`), let it ask your Mac; needed again after each start:
+`colima ssh -- sudo sh -c 'echo "nameserver 192.168.5.2" > /etc/resolv.conf'`.
+
 **Chapter 2, DataKit in front** ([runbook](docs/runbooks/datakit-emit.md))
 
 ```bash
@@ -149,8 +162,11 @@ bash scripts/check/check-clean.sh
 bash scripts/tf-with-env.sh init
 bash scripts/tf-with-env.sh plan
 bash scripts/tf-with-env.sh apply                        # answer yes
-EMIT_MODE=dataway python3 scripts/emit.py --value 900    # one critical event and one email, within a few minutes
+EMIT_MODE=dataway python3 scripts/emit.py --value 900    # a critical event each minute for about 5 minutes; one email
 ```
+
+The emit command keeps the last value for 5 minutes: do not emit anything else in dataway mode until the event is there.
+A second `plan` always lists small updates (`update_at`, `permission_set`); that is the provider, not you.
 
 Then the [generated metric](docs/runbooks/monitor-dashboard-tf.md#generated-metrics-log---metric---monitor-chapter-5-last-step),
 and remove it all: its own clean-up step, `bash scripts/tf-with-env.sh destroy`, and

@@ -106,8 +106,8 @@ The menu names are not yet proven on the Free Plan. If the free account or somet
    choose it in the monitor.
 3. **Dashboard:** a new one named `lab-first-mile` with one time series chart: measurement `truewatch_lab_first_mile`,
    field `ping`, average, by `path`.
-4. **Fire it:** `EMIT_MODE=dataway python3 scripts/emit.py --value 900`. Expected within a few minutes: one critical event
-   and one mail.
+4. **Fire it:** `EMIT_MODE=dataway python3 scripts/emit.py --value 900`. Expected within a few minutes: a critical event
+   each minute for about 5 minutes, and one mail.
 5. **Generated metric** ([docs](https://docs.truewatch.com/metrics/generate-metrics/)): from logs, source
    `truewatch_lab_first_mile`, count per minute by `path`, into measurement `tw_mile_logs`, field `log_count`. Emit with
    `--count 60 --interval 5 --also-log`, wait 5 minutes, and compare in Query Tools over the same closed 5 minutes:

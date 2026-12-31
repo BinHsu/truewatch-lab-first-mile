@@ -6,6 +6,9 @@
 - A Free Plan workspace is enough to start: `check-credentials` and `load-ramp` work with a personal API key or owl's own
   login (one point is written and read back), and with `LAB_NO_API_KEY=1` they print what to look for in the console and end
   in `RESULT BY-HAND` (exit 3), never in `RESULT PASS`; chapter 5 has a by-hand path
+- Found by walking chapters 1-5 from a fresh clone on 2026-12-31, with owl 1.2.1 and 1.14.0: `load-ramp` read owl's present
+  answer as 0 and failed for everybody (an answer it does not know is an error now); the chapter 5 monitors were refused
+  because they shared tags with the dashboard; Colima on a network that inspects TLS needs the company certificate
 - `scripts/check/test/selftest.py`: offline test of both checks, the failing cases included
 - Prerequisites completed: which key on which plan, the workspace default token, Python 3, WSL 2 on Windows
 - `.env.example`: the lines chapter 1 needs come first, `DK_DATAWAY` among them (every `docker compose`

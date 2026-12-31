@@ -25,7 +25,7 @@ if owl_reads; then pass "read-back query works (0 points for an unused marker)"
 elif [ "${LAB_NO_API_KEY:-}" = 1 ] && [ -z "$(api_key)" ]; then READ=hand; info "no API key (LAB_NO_API_KEY=1): this script sends, you count in the console"
 else fail "read-back query does not work: run scripts/check/check-credentials.sh first, nothing was emitted"; result "load-ramp"; fi
 
-TAG=$(date -u +%Y%m%d%H%M%S)
+TAG=$(date -u +%Y%m%d%H%M%S)-$$
 printf '%-6s %6s %6s %6s  %s\n' step count sent found verdict
 for i in "${!COUNTS[@]}"; do
   n=${COUNTS[$i]}; run="ramp-s$((i + 1))-$TAG"

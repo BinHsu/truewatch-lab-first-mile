@@ -31,7 +31,9 @@ resource "truewatch_monitor" "lab" {
 
   type               = "trigger"
   status             = 0
-  tags               = ["lab-first-mile", "terraform", each.key]
+  # Not the dashboard's tags: a tag belongs to the kind of object that used it first, and reusing "lab-first-mile" or
+  # "terraform" here answers 400 ft.TagScopeMismatch (seen 2026-12-31).
+  tags               = ["lab-first-mile-monitor", "lab-path-${each.key}"]
   alert_policy_uuids = var.enable_notify_chain ? [truewatch_alert_policy.lab[0].uuid] : []
 
   extend = jsonencode({

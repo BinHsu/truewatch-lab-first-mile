@@ -66,7 +66,10 @@ if os.environ.get("OWL_TOKEN", "") not in os.environ["FAKE_OWL_KEYS"].split(",")
 q = json.loads(sys.argv[sys.argv.index("-p") + 1])["query_text"]
 n = json.load(urllib.request.urlopen(os.environ["FAKE_URL"] + "/count?run=" + re.search(r"run = '([^']+)'", q)[1]))["n"]
 f = os.environ["FAKE_DIR"] + "/owl.json"
-json.dump({"data": {"series": [{"values": [[0, n]]}]}}, open(f, "w"))
+shape = os.environ.get("FAKE_SHAPE", "items")
+data = {"items": {"items": [{"count(ping)": n, "time": 1}] if n else []}, "series": {"series": [{"values": [[0, n]]}] if n else []},
+        "other": {"rows": [n]}}[shape]
+json.dump({"data": data}, open(f, "w"))
 print(json.dumps({"file": {"absolutePath": f}}))
 """
 
@@ -120,6 +123,11 @@ try:
 
     code, out = run(L, ["3", "4"], key="personalkey", owl_keys="personalkey")
     check("load-ramp with a key: sent = found, RESULT PASS", code == 0 and "sent 3 = found 3" in out and "sent 4 = found 4" in out, out)
+    code, out = run(L, ["3"], key="personalkey", owl_keys="personalkey", FAKE_SHAPE="series")
+    check("load-ramp, owl answers in the older shape: RESULT PASS", code == 0 and "sent 3 = found 3" in out, out)
+    n0 = len(store)
+    code, out = run(L, ["3"], key="personalkey", owl_keys="personalkey", FAKE_SHAPE="other")
+    check("load-ramp, owl answers in an unknown shape: FAIL before anything is sent, not a count of 0", code == 1 and len(store) == n0, out)
     drop["n"] = 1
     code, out = run(L, ["3"], key="personalkey", owl_keys="personalkey")
     check("load-ramp, one point lost: FAIL", code == 1 and "found 2" in out, out)
