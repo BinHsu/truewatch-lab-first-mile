@@ -139,6 +139,11 @@ try:
     n0 = len(store)
     code, out = run(L, ["3"], owl_keys="x")
     check("load-ramp without any way to read back: FAIL, nothing sent", code == 1 and len(store) == n0, out)
+    # A tag belongs to the kind of object that used it first (400 ft.TagScopeMismatch, 2026-12-31).
+    tf = REPO / "terraform"
+    dash = set(re.findall(r'"([^"]+)"', re.search(r"tag_names = \[(.*?)\]", (tf / "dashboard.tf").read_text(), re.S)[1]))
+    mon = set(re.findall(r'"([^"]+)"', re.search(r"^  tags\s*=\s*\[(.*?)\]", (tf / "monitor.tf").read_text(), re.S | re.M)[1]))
+    check("chapter 5: dashboard and monitors share no tag", bool(dash) and bool(mon) and not dash & mon, f"{dash} {mon}")
 finally:
     srv.shutdown()
     shutil.rmtree(tmp)
