@@ -5,7 +5,7 @@
 # PASS when sum(<field>) of the rule's metric over a closed window equals the rule's own DQL run as a
 # log count over the same window. The window ends at least delaySeconds + 120 s ago, so every minute in it
 # has been written, and must start after the rule was created (generated metrics are not backfilled).
-# Also FAILs when the rule's measurement or field is not ^[a-z0-9_]+$ (team naming standard; tags are exempt).
+# Also FAILs when the rule's measurement or field is not ^[a-z0-9_]+$ (this lab's naming rule; tags are exempt).
 # GM_PLANT=N offsets the metric total by N before comparing (live negative test: must FAIL).
 set -uo pipefail
 source "$(dirname "$0")/lib.sh"

@@ -118,7 +118,7 @@ security find-certificate -a -p -c "Gateway CA" /Library/Keychains/System.keycha
 colima ssh -- sudo update-ca-certificates && colima ssh -- sudo systemctl restart docker
 ```
 
-If names do not resolve inside the VM (`lookup ... i/o timeout`), let it ask your Mac; needed again after each start:
+If names do not resolve inside the VM (`lookup ... i/o timeout`), let it ask your Mac:
 `colima ssh -- sudo sh -c 'echo "nameserver 192.168.5.2" > /etc/resolv.conf'`.
 
 **Chapter 2, DataKit in front** ([runbook](docs/runbooks/datakit-emit.md))

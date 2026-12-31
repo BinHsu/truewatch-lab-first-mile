@@ -29,7 +29,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 # Platform rule (measured): letters, digits, underscore; a dot returns ft.InvalidMetricsName, upper case is accepted.
-# Team standard (2026-12-04) is stricter: metric names we create are lowercase + underscore only.
+# This lab is stricter: metric names we create are lowercase + underscore only.
 # Tags (BY ... AS <tag>) keep the source's own names, dots and case included.
 NAME_RE = re.compile(r"^[a-z0-9_]+$")
 RULE_DELAYS = (0, 60, 120, 180, 300, 600, 900, 1200, 1800)  # the only values the rule accepts
@@ -90,12 +90,12 @@ def ok(out: dict) -> bool:
 
 
 def name_problem(n: str) -> str:
-    """Empty when n meets the team standard, else why not."""
+    """Empty when n meets this lab's naming rule, else why not."""
     if NAME_RE.match(n or ""):
         return ""
     if "." in (n or ""):
         return f"'{n}': a dot is rejected by the platform (ft.InvalidMetricsName); split it, e.g. shop.checkout.orders -> measurement shop, field checkout_orders"
-    return f"'{n}': metric and field names are lowercase letters, digits and underscore only (team standard)"
+    return f"'{n}': metric and field names are lowercase letters, digits and underscore only (this lab's rule)"
 
 
 def check_names(*names: str) -> None:
