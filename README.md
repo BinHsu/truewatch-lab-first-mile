@@ -77,7 +77,7 @@ and the number you should see in the console (Shortcut → Query Tools, `Alt+Q` 
 
 | Chapters | On the Free Plan |
 |---|---|
-| 1-4 | everything; with the personal key the checks read back by themselves, without it by hand |
+| 1-4 | everything. owl works with a personal API key on the Free Plan ([docs](https://docs.truewatch.com/owl/)), so the checks should read back by themselves; without a key you compare by hand |
 | 5 | Terraform, `gm.py` and MCP need a key that the Open API accepts. Try `bash scripts/tf-with-env.sh plan` with your personal key. If it answers 401 or 403, build the same objects in the console: [chapter 5 by hand](docs/runbooks/monitor-dashboard-tf.md#chapter-5-by-hand-no-api-key-for-terraform) |
 | 6-12, 14-17, 19, 20 | no workspace needed |
 | 13, 18 | the DataWay token is enough to send; the monitor of chapter 18 as in chapter 5 |
