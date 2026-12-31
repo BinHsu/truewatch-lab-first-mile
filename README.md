@@ -10,7 +10,8 @@ Checkpoint tags: **[v0.1.0](https://github.com/BinHsu/truewatch-lab-first-mile/r
 **[v0.3.0](https://github.com/BinHsu/truewatch-lab-first-mile/releases/tag/v0.3.0)** (OWL + Tobylike MCP),
 **[v0.4.0](https://github.com/BinHsu/truewatch-lab-first-mile/tree/v0.4.0)** (course chapters 1-5 and their checks),
 **[v0.4.1](https://github.com/BinHsu/truewatch-lab-first-mile/tree/v0.4.1)** (chapter commands, generated metric),
-**[v0.4.2](https://github.com/BinHsu/truewatch-lab-first-mile/tree/v0.4.2)** (links to the middle-mile lab under its new name).
+**[v0.4.2](https://github.com/BinHsu/truewatch-lab-first-mile/tree/v0.4.2)** (links to the middle-mile lab under its new name),
+**[v0.4.3](https://github.com/BinHsu/truewatch-lab-first-mile/tree/v0.4.3)** (chapter 5: how many events and emails to expect).
 
 **Status and next action live only in [`docs/handoff/CURRENT.md`](docs/handoff/CURRENT.md)** — not here.
 
@@ -31,7 +32,7 @@ and what you saw.
 | 2 | [v0.0.2](https://github.com/BinHsu/truewatch-lab-first-mile/releases/tag/v0.0.2) | DataKit in front: the same line protocol through a local DataKit, which forwards | `check-clean`, `load-ramp` (`EMIT_MODE=datakit`), `verify-empty` | [Day 2](https://github.com/BinHsu/truewatch-lab-middle-mile/blob/main/docs/days/day02.md) |
 | 3 | [v0.0.3](https://github.com/BinHsu/truewatch-lab-first-mile/releases/tag/v0.0.3) | A DDTrace span and a DogStatsD metric through DataKit | `check-clean`, `verify-empty`; find the span in APM by hand | [Day 3](https://github.com/BinHsu/truewatch-lab-middle-mile/blob/main/docs/days/day03.md) |
 | 4 | [v0.0.4](https://github.com/BinHsu/truewatch-lab-first-mile/releases/tag/v0.0.4), [v0.1.0](https://github.com/BinHsu/truewatch-lab-first-mile/releases/tag/v0.1.0), [v0.1.1](https://github.com/BinHsu/truewatch-lab-first-mile/releases/tag/v0.1.1) | OpenTelemetry (OTLP metric + span) through DataKit; test what you send | `check-clean`, `scripts/run-emit-payload-tests.sh` (no skips), `verify-empty` | [Day 4](https://github.com/BinHsu/truewatch-lab-middle-mile/blob/main/docs/days/day04.md) |
-| 5 | [v0.2.0](https://github.com/BinHsu/truewatch-lab-first-mile/releases/tag/v0.2.0), [v0.3.0](https://github.com/BinHsu/truewatch-lab-first-mile/releases/tag/v0.3.0) | Monitor, alert policy, email and dashboard as Terraform; then read-only queries over MCP; then a generated metric (log count -> metric -> monitor, [runbook](docs/runbooks/monitor-dashboard-tf.md#generated-metrics-log---metric---monitor-chapter-5-last-step)) | `check-clean`; fault inject fires one event; `gm-count` (metric total = log count); `terraform destroy`, `gm.py delete`, then `verify-empty` | [Day 5](https://github.com/BinHsu/truewatch-lab-middle-mile/blob/main/docs/days/day05.md) |
+| 5 | [v0.2.0](https://github.com/BinHsu/truewatch-lab-first-mile/releases/tag/v0.2.0), [v0.3.0](https://github.com/BinHsu/truewatch-lab-first-mile/releases/tag/v0.3.0) | Monitor, alert policy, email and dashboard as Terraform; then read-only queries over MCP; then a generated metric (log count -> metric -> monitor, [runbook](docs/runbooks/monitor-dashboard-tf.md#generated-metrics-log---metric---monitor-chapter-5-last-step)) | `check-clean`; fault inject brings one email, and a critical event each minute for about 5 minutes; `gm-count` (metric total = log count); `terraform destroy`, `gm.py delete`, then `verify-empty` | [Day 5](https://github.com/BinHsu/truewatch-lab-middle-mile/blob/main/docs/days/day05.md) |
 
 A tag shows the lab as it was when that chapter shipped; it is there to look back at. **Work on `main`**
 in every chapter: the check scripts arrived in v0.4.0 and do not exist in the earlier tags.

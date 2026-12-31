@@ -9,7 +9,7 @@
 > is needed. See `AGENTS.md` §4.
 
 **Last updated:** 2026-12-31 — **v0.4.1 is published** (tag commit `0f3e563`): the
-commands of every chapter in one place, corrected prerequisites, and the generated-metric step of chapter 5. **v0.4.2** follows it: links to the middle-mile lab under its new name.
+commands of every chapter in one place, corrected prerequisites, and the generated-metric step of chapter 5. **v0.4.2** follows it: links to the middle-mile lab under its new name. **v0.4.3**: the course table says how many events and emails chapter 5 brings.
 
 v0.4.0 turns the lab into chapters 1-5 of a self-paced course (README "Course"): a credentials
 check for chapter 1, and the three standard checks (`check-clean`, `load-ramp`, `verify-empty`)

@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.4.3 — 2026-12-31 (chapter 5: events and emails)
+
+- README, course table: the fault inject of chapter 5 brings one email, and a critical event each minute for about 5 minutes,
+  not one event. The commands below the table and the runbook said so already. Nothing else changed since v0.4.2.
+
 ## v0.4.2 — 2026-12-31 (the middle-mile lab has a new name)
 
 - The repository that continues the course is now called `truewatch-lab-middle-mile` (until today `truewatch-lab-flowports`).
