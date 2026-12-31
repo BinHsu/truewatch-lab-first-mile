@@ -27,9 +27,11 @@ q = "L::`truewatch_lab_first_mile`:(count(*)) BY `path` AS `lab_path`"
 s = strip_by(q)
 print(("ok " if s == "L::`truewatch_lab_first_mile`:(count(*))" else "BAD ") + f"strip_by -> {s}")
 PY
-)
+); rc=$?
   echo "$out" | sed 's/^/INFO /'
-  if echo "$out" | grep -q '^BAD'; then fail "self-test: a BAD case above (the comparison or the name lint is broken)"
+  # A crash prints no BAD line, so the exit code is looked at first.
+  if [ "$rc" != 0 ]; then fail "self-test: the cases did not run to the end (python exit $rc)"
+  elif echo "$out" | grep -q '^BAD'; then fail "self-test: a BAD case above (the comparison or the name lint is broken)"
   else pass "self-test: equal totals pass; a planted +1, an empty window, a failed query and non-lowercase or dotted names all fail"; fi
   result "gm-count --self-test"
 fi

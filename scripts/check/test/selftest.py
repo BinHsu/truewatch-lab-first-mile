@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Offline self-test of check-credentials.sh and load-ramp.sh. No network, no workspace: a local HTTP server stands in for
+"""Offline self-test of check-credentials.sh, load-ramp.sh and gm-count.sh. No network, no workspace: a local HTTP server stands in for
 DataWay and the Open API, a small script for owl. Run: python3 scripts/check/test/selftest.py
 
 It covers the three ways to read data back (workspace API key; a key that only owl accepts, or owl's own login; by hand)
@@ -144,6 +144,15 @@ try:
     dash = set(re.findall(r'"([^"]+)"', re.search(r"tag_names = \[(.*?)\]", (tf / "dashboard.tf").read_text(), re.S)[1]))
     mon = set(re.findall(r'"([^"]+)"', re.search(r"^  tags\s*=\s*\[(.*?)\]", (tf / "monitor.tf").read_text(), re.S | re.M)[1]))
     check("chapter 5: dashboard and monitors share no tag", bool(dash) and bool(mon) and not dash & mon, f"{dash} {mon}")
+    # gm-count --self-test in a copy: green as shipped, red when gm.py cannot even be loaded.
+    copy = pathlib.Path(tmp) / "gm" / "scripts"
+    shutil.copytree(REPO / "scripts", copy)
+    for name, extra, want, line in (("as shipped: PASS", "", 0, "RESULT PASS"),
+                                    ("with a gm.py that crashes on load: FAIL", "\nraise RuntimeError('planted')\n", 1, "RESULT FAIL")):
+        with open(copy / "gm.py", "a") as f:
+            f.write(extra)
+        r = subprocess.run(["bash", str(copy / "check/gm-count.sh"), "--self-test"], capture_output=True, text=True, timeout=60)
+        check(f"gm-count --self-test {name}", r.returncode == want and line in r.stdout, r.stdout + r.stderr)
 finally:
     srv.shutdown()
     shutil.rmtree(tmp)
