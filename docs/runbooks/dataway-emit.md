@@ -66,7 +66,7 @@ Expect `metric_http_status` in 2xx and `metric_post=OK`.
 
 Script never prints the raw token.
 
-### 4. See it in the console (Group B)
+### 4. See it in the console
 
 1. TrueWatch console → Metrics / Explorer (or Metric Analysis).
 2. Measurement **`truewatch_lab_first_mile`**, field **`ping`**, tag **`path=dataway`**.

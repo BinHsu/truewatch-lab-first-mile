@@ -109,7 +109,7 @@ Expect `metric_http_status` in 2xx and `metric_post=OK`.
 Local DataKit write URLs do **not** carry the workspace token; DataKit uses
 `ENV_DATAWAY` / `DK_DATAWAY` for the upstream hop.
 
-### 5. See it in the console (Group B)
+### 5. See it in the console
 
 1. TrueWatch console → Metrics / Explorer (or Metric Analysis).
 2. Measurement **`truewatch_lab_first_mile`**, tag **`path=datakit`**, field **`ping`**

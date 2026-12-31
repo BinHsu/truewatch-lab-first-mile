@@ -345,7 +345,7 @@ Release history: [`CHANGELOG.md`](CHANGELOG.md). Next action: [`docs/handoff/CUR
 ## Security harness
 
 Inherited from [`BinHsu/aegis-template`](https://github.com/BinHsu/aegis-template): Rule → Execution → Verification.  
-See [`docs/SECURITY_PRACTICES.md`](docs/SECURITY_PRACTICES.md), `SECURITY.md`, `AGENTS.md`, `.githooks/`, `.github/workflows/security-checks.yml`.
+See `SECURITY.md`, `AGENTS.md`, `.githooks/`, `.github/workflows/security-checks.yml`.
 
 ## License / visibility
 

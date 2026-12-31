@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# pre-commit — Practice 3/4: block hardcoded secrets + .env files before they land.
+# pre-commit — block hardcoded secrets + .env files before they land.
 # Enable once per clone:  git config core.hooksPath .githooks
 set -euo pipefail
 

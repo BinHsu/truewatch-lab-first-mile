@@ -66,7 +66,7 @@ Expect `metrics_post=OK` and `traces_post=OK` (HTTP 200 or 202).
 
 ---
 
-## 4. OWL verify preferred (Group A)
+## 4. OWL verify preferred
 
 Prefer OWL when installed. **Console (§5) alone** is enough to prove emit without `owl`.
 
@@ -99,7 +99,7 @@ traces `trace_id=31f5553f98c1c2a641b5dbcb63b79362` and `bc637a8d69523ceda08afaa3
 
 ---
 
-## 5. Console (Group B)
+## 5. Console
 
 | Signal | Console | What to find |
 |---|---|---|

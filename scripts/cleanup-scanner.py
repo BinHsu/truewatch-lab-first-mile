@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""cleanup-scanner.py — Practice 5 (security in the pipeline, not just review).
+"""cleanup-scanner.py — security in the pipeline, not just review.
 
 Scans the working tree for secret-residue at session-end / pre-commit / in CI:
   - critical files that should never be committed (.env*, SSH keys, cloud creds)

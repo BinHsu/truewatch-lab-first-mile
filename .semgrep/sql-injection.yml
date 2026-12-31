@@ -1,4 +1,4 @@
-# .semgrep/sql-injection.yml — Practice 4 (Review-Feedback Promotion).
+# .semgrep/sql-injection.yml — review feedback promoted to checks.
 # Example of a recurring review comment promoted to an automated check:
 #   "use a parameterized query here, not string concat" → these rules.
 # Add a new rule each time the same security comment appears 3× in PR reviews.
