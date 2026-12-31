@@ -155,7 +155,7 @@ reads `.env` like the other checks, prints a `traceId` for every call, never the
 
 | Rule | What happens otherwise |
 |---|---|
-| Metric (measurement) and field names: **lowercase letters, digits, underscore** (`^[a-z0-9_]+$`). A dotted source name is split: `shop.checkout.orders` -> measurement `shop`, field `checkout_orders`. Do not create new mixed-case names such as `Replication_Lag_Seconds`. | A dot is refused (`ft.InvalidMetricsName`). Upper case is accepted by the platform but breaks our naming standard; `gm.py` and `gm-count.sh` refuse it. |
+| Metric (measurement) and field names: **lowercase letters, digits, underscore** (`^[a-z0-9_]+$`). A dotted source name is split: `shop.checkout.orders` -> measurement `shop`, field `checkout_orders`. Do not create new mixed-case names such as `Replication_Lag_Seconds`. | A dot is refused (`ft.InvalidMetricsName`). Upper case is accepted by the platform but breaks this lab's naming rule; `gm.py` and `gm-count.sh` refuse it. |
 | **Tags keep the source's own names**: `BY <field> AS <tag>` puts the alias on the metric as the tag key, dots and case included. | — (a `BY` value that is missing becomes the literal tag value `<nil>`) |
 | A rule name already used | HTTP 200 with `code=409` and nothing saved: check `code`, not `success` (`gm.py` does). |
 | Rule `delaySeconds 60` (default here) writes each minute about 60 s late, so the **monitor needs `delaySeconds 120`** | `0` misses the newest minute on every run; `60` races the write and is complete only sometimes. |
